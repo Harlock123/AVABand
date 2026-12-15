@@ -63,6 +63,12 @@ python3 tools/compare_with_angband.py <angband-4.2.5>/lib/gamedata --fail-on-dif
 - **UI timers are held by tests.** Clocks that move things on by themselves can be held or set by a test (see the
   README's Determinism section). New timers need the same hook.
 - **Keep the Debug menu** in `Views/MainWindow.axaml`.
+- **The icon** is drawn in `Assets/Icon/AppIcon.svg` (and `AppIcon-small.svg` for 16 to 24 px); run
+  `Assets/Icon/make-icons.sh` after changing either and commit the `.ico`, `.png` and `.icns` it writes. Every
+  window gets the icon from a style in `App.axaml`, so new windows need nothing. On macOS the build puts the
+  program and its content folders in `AVABand.app/Contents/MacOS` (the game reads them from beside the
+  program); on Linux, `AVABand install-desktop` (`Services/DesktopEntry.cs`, run by `Program` before any
+  window) writes a desktop entry whose `StartupWMClass` is the window's X11 class, `AVABand`.
 - **Never commit the `.claude/` folder.** It is not in `.gitignore`.
 
 ## Making a change

@@ -9,5 +9,9 @@
   </Application.Resources>
   <Application.Styles>
     <FluentTheme />
+    <!-- Every window (the main one, Settings, every dialog) wears the game's icon, so a new one does too. -->
+    <Style Selector=":is(Window)">
+      <Setter Property="Icon" Value="/Assets/Icon/AppIcon.ico" />
+    </Style>
   </Application.Styles>
 </Application>

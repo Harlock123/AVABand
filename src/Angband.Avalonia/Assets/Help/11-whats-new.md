@@ -5,6 +5,10 @@ played; this page keeps it all (Help → What's new...).
 
 ## 2026-12-15
 
+- **AVABand has an icon:** the adventurer's @ in torchlight, framed by mossy dungeon stone, on the
+  program, its windows and the taskbar. On macOS the game is now an app, AVABand.app, which opens
+  without a Terminal window. On Linux, `./AVABand install-desktop` puts it in the app launcher.
+
 - **Controller rumble:** the pad shakes when you're hurt (harder the worse the blow, and near death),
   spring a trap, fall, die, slay a unique, land a critical, gain a level, teleport or dig through.
   Settings → Gamepad sets how hard, or turns it off.

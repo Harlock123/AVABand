@@ -106,14 +106,30 @@ jobs:
           -p:DebugType=none
           -o publish/${{ matrix.rid }}
       - name: Package
-        # Windows gets a zip; everything else a tar.gz, which keeps the executable bit.
+        # Windows gets a zip; everything else a tar.gz, which keeps the executable bit. On macOS the game goes in
+        # an app bundle, AVABand.app, with its icon, so Finder and the Dock show it and it opens without a
+        # Terminal window. The game reads its data, tilesets, sounds and art from beside the program, so those go
+        # in Contents/MacOS with it. All made on Linux: the SDK has already signed the program ad hoc, which is
+        # what Apple silicon needs to run it, and the bundle needs nothing more.
         run: |
           mkdir -p artifacts
-          cp LICENSE THIRD-PARTY-NOTICES.md README.md publish/${{ matrix.rid }}/
           name="AVABand-${{ matrix.rid }}"
+          repo="$PWD"
           cd publish/${{ matrix.rid }}
+          if [[ "${{ matrix.rid }}" == osx-* ]]; then
+            app=AVABand.app
+            mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+            find . -mindepth 1 -maxdepth 1 ! -name "$app" -exec mv {} "$app/Contents/MacOS/" \;
+            chmod +x "$app/Contents/MacOS/AVABand"
+            cp "$repo/src/Angband.Avalonia/Assets/Icon/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
+            sed "s/__BUILD__/${{ github.run_number }}/g" "$repo/packaging/macos/Info.plist" > "$app/Contents/Info.plist"
+            python3 -c "import plistlib, sys; plistlib.load(open(sys.argv[1], 'rb'))" "$app/Contents/Info.plist"
+          fi
+          cp "$repo/LICENSE" "$repo/THIRD-PARTY-NOTICES.md" "$repo/README.md" .
           if [[ "${{ matrix.rid }}" == win-* ]]; then
             zip -9 -r "../../artifacts/$name.zip" .
+          elif [[ "${{ matrix.rid }}" == osx-* ]]; then
+            tar -czf "../../artifacts/$name.tar.gz" .
           else
             chmod +x AVABand
             tar -czf "../../artifacts/$name.tar.gz" .
@@ -143,7 +159,7 @@ jobs:
         run: |
           # Retry GitHub API calls a few times: a transient error must not leave a half-done release.
           retry() { for i in 1 2 3 4; do "$@" && return 0; echo "attempt $i failed: $*" >&2; sleep $((i * 15)); done; return 1; }
-          notes="Built automatically from ${GITHUB_SHA::7} on main. Unzip or untar and run AVABand (AVABand.exe on Windows)."
+          notes="Built automatically from ${GITHUB_SHA::7} on main. Unzip or untar, then: on Windows run AVABand.exe; on macOS open AVABand.app (the first time, right-click it and choose Open); on Linux run ./AVABand, and ./AVABand install-desktop to add it to the app launcher."
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             retry gh release create "$GITHUB_REF_NAME" artifacts/* --title "AVABand $GITHUB_REF_NAME" --generate-notes
           elif gh release view latest >/dev/null 2>&1; then

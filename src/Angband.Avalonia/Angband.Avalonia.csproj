@@ -9,6 +9,8 @@
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The .exe's icon on Windows (Explorer, shortcuts, the taskbar). Assets/Icon/make-icons.sh makes it. -->
+    <ApplicationIcon>Assets\Icon\AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />
@@ -28,6 +30,10 @@
     <!-- DejaVu Sans Mono, built in: the map's letters and every column of text use it. -->
     <AvaloniaResource Include="Assets\Fonts\*.ttf" />
     <AvaloniaResource Include="Assets\Help\*.md" />
+    <!-- Every window's icon (App.axaml's Window style): the title bar, and the taskbar on Windows and X11. -->
+    <AvaloniaResource Include="Assets\Icon\AppIcon.ico" />
+    <!-- The 512 px picture install-desktop puts beside the Linux desktop entry. -->
+    <EmbeddedResource Include="Assets\Icon\AppIcon.png" LogicalName="AppIcon.png" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Angband.Core\Angband.Core.csproj" />

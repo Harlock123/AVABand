@@ -46,10 +46,26 @@ publishes AVABand as a single self-contained file — no .NET install needed —
 | `win-x64`, `win-x86`, `win-arm64` | `linux-x64`, `linux-arm64`, `linux-arm` | `linux-musl-x64`, `linux-musl-arm64` | `osx-x64`, `osx-arm64` |
 
 Each build is attached to its workflow run; the newest build of `main` is also on the **latest**
-pre-release, and tagging a commit `v*` (e.g. `v0.1.0`) makes a proper release. Unpack it and run
-`AVABand` (`AVABand.exe` on Windows). The game data, tilesets and sound packs are inside the file;
-saves, scores, monster memory and settings go to your user folder (`AVABand` under the system's
-application-data folder).
+pre-release, and tagging a commit `v*` (e.g. `v0.1.0`) makes a proper release. Unpack it, then:
+
+- **Windows:** run `AVABand.exe`.
+- **macOS:** open `AVABand.app` (drag it to Applications if you like). It opens as an app, with its icon
+  in Finder and the Dock, not in a Terminal window.
+- **Linux:** run `./AVABand`. To put it in the app launcher (Omarchy's included) with its icon, run
+  `./AVABand install-desktop` once; again if you move the game, and `./AVABand uninstall-desktop` takes it
+  out. It writes `~/.local/share/applications/avaband.desktop` and the icon, and needs no root.
+
+The game data, tilesets, sound packs and art are folders beside the program (inside `AVABand.app`, in
+`Contents/MacOS`); saves, scores, monster memory and settings go to your user folder (`AVABand` under the
+system's application-data folder).
+
+**The icon** (AVABand's own): the adventurer's `@` in torchlight, framed by mossy dungeon stone. It is drawn in
+`src/Angband.Avalonia/Assets/Icon/AppIcon.svg` (and `AppIcon-small.svg`, simpler, for 16 to 24 px);
+`make-icons.sh` beside them renders `AppIcon.ico` (the Windows .exe's `ApplicationIcon`, and every window's
+icon by `App.axaml`'s style), `AppIcon.png` (the desktop entry's) and `AppIcon.icns` (the app bundle's),
+drawing the `@` in the game's own DejaVu Sans Mono Bold. The build puts the macOS program in `AVABand.app`
+with the icon and `packaging/macos/Info.plist`, on Linux like everything else: the SDK has already signed the
+program ad hoc, which is all Apple silicon asks.
 
 **Feats** (AVABand's own, `Records/Feats.cs`): milestones across every character you play — 500,
 1000, 2000, 3000, 4000 and 5000 ft; character levels 10 to 50; the first, tenth and fiftieth unique
@@ -297,8 +313,9 @@ platform. Builds newer than the release, or local builds GitHub hasn't seen, are
 screen (click it for the download page) and in the messages; otherwise, or offline, nothing.
 
 Notes: the musl builds have no sound or gamepad support (OpenAL Soft and SDL ship no musl
-libraries; the game runs silently without them). The macOS builds are not signed, so the first
-run needs right-click → Open (or `xattr -d com.apple.quarantine AVABand`).
+libraries; the game runs silently without them). The macOS builds are not signed with a developer
+certificate, so the first run needs right-click on `AVABand.app` → Open (or
+`xattr -dr com.apple.quarantine AVABand.app`).
 
 To build one yourself:
 

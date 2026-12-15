@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- AppIcon.svg for the smallest sizes (16 to 24): the stone is a thin border, the @ as big as it goes. -->
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#4a3014"/>
+      <stop offset="1" stop-color="#110f0c"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="16" height="16" rx="3" fill="#55624f"/>
+  <rect x="1.5" y="1.5" width="13" height="13" rx="1.5" fill="url(#glow)"/>
+  <text x="8" y="12.6" text-anchor="middle" font-family="DejaVu Sans Mono" font-weight="bold" font-size="14.5"
+        fill="#f6c955">@</text>
+</svg>
