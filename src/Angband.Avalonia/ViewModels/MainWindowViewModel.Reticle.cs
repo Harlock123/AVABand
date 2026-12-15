@@ -135,7 +135,7 @@ public sealed partial class MainWindowViewModel
         var parts = new List<string>();
         void Add(InputAction action, string what)
         {
-            if (Bindings.ButtonsFor(action).FirstOrDefault(b => !b.Contains('+')) is { } button) parts.Add($"[{PadButtonName(button)}] {what}");
+            if (Bindings.ButtonsFor(action).FirstOrDefault(b => !b.Contains('+')) is { } button) parts.Add($"[{PadName(button)}] {what}");
         }
         if (_reticleAnswers)
         {
@@ -153,20 +153,4 @@ public sealed partial class MainWindowViewModel
         }
         return "[right stick] aim, " + string.Join(", ", parts);
     }
-
-    /// <summary>A controller button's short name, as printed on an Xbox-style pad.</summary>
-    public static string PadButtonName(string button) => button switch
-    {
-        "LeftShoulder" => "LB",
-        "RightShoulder" => "RB",
-        "LeftTrigger" => "LT",
-        "RightTrigger" => "RT",
-        "LeftStick" => "LS",
-        "RightStick" => "RS",
-        "DPadUp" => "D-pad up",
-        "DPadDown" => "D-pad down",
-        "DPadLeft" => "D-pad left",
-        "DPadRight" => "D-pad right",
-        _ => button,
-    };
 }

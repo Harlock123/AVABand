@@ -111,11 +111,12 @@ public sealed partial class MainWindowViewModel
             return;
         }
         var slices = wheel.Slices.Select((s, i) => new WheelSliceRow(i, s.Label, s.IsGroup, SliceAvailable(s), wheel.Highlighted == i)).ToList();
-        string Button(InputAction a) => Bindings.ButtonsFor(a).FirstOrDefault(b => !b.Contains('+')) is { } b ? PadButtonName(b) : "?";
+        string Button(InputAction a) => Bindings.ButtonsFor(a).FirstOrDefault(b => !b.Contains('+')) is { } b ? PadName(b) : "?";
         var hint = $"[{Button(InputAction.Confirm)}] {(wheel.HighlightedSlice?.IsGroup == true ? "open" : "choose")}, " +
                    $"[{Button(InputAction.Cancel)}] {(wheel.OpenGroup is null ? "close" : "back")}";
         var title = wheel.OpenGroup?.Label ?? "Commands";
         WheelView = new WheelState(title, slices, hint);
+        RefreshPadLegend(); // (A's word changes with what is pointed at)
         LastMessage = wheel.HighlightedSlice is { } pointed ? $"Commands: {(wheel.OpenGroup is { } g ? g.Label + " → " : "")}{pointed.Label}.  {hint}"
             : $"Commands: point with a stick or the D-pad.  {hint}";
     }

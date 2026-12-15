@@ -200,12 +200,12 @@ public sealed partial class KeyCommandsViewModel : ObservableObject
 
     private readonly List<CommandGroup> _all;
 
-    public KeyCommandsViewModel(InputBindings bindings)
+    public KeyCommandsViewModel(InputBindings bindings, PadStyle style = PadStyle.Xbox)
     {
         var groups = Table.Select(g => new CommandGroup(g.Title, [.. g.Commands.Select(c => new CommandRow(
             c.Action.Label(), c.Description,
             Keys(bindings.KeysFor(c.Action)),
-            string.Join(", ", bindings.ButtonsFor(c.Action))))]));
+            string.Join(", ", bindings.ButtonsFor(c.Action).Select(b => PadGlyphs.Name(b, style)))))]));
         var context = ContextKeys.Select(g => new CommandGroup(g.Title, [.. g.Keys.Select(k => new CommandRow("", k.Description, k.Keys, ""))]));
         _all = [.. groups, .. context];
         ApplyFilter();

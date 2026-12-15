@@ -2165,6 +2165,20 @@ the context action, or a game command.
   lines the D-pad and A pick; and LT tapped on its own throws when let go. (On a keyboard: `&` for
   that menu, Alt+[/] and Alt+Enter for the hotbar cursor — Alt+←/→ until Alt with the arrows came to look around the map; saved bindings move along by themselves.) (Chords are ordinary bindings — `LeftTrigger+A`,
   `LeftTrigger+DPad` for running — so any button can be made a shift in `bindings.json`.)
+  **Button names and icons** (AVABand's own; `Angband.Input/PadGlyphs.cs`, `Controls/PadButtonGlyph.cs`,
+  `MainWindowViewModel.PadGlyphs.cs`): SDL reports buttons by position (`SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS`
+  off, so `A` is always the bottom face button and confirm and cancel sit in the same places on every pad) and
+  each controller's type, which falls into a family — Xbox (and the pads that copy it), PlayStation (PS3–PS5) or
+  Nintendo (Switch Pro, Joy-Cons). The controller used last sets the family unless Settings → Controls chooses
+  one (`PadButtonStyle` in the settings: Auto, Xbox, PlayStation, Nintendo). Names follow it everywhere a button
+  is named — the status-line hints, the commands list (F1) and the Controls tab ("Square", "L2 + Cross", Nintendo's
+  "Y" for the left button). **The button legend**: while the controller was the last thing used (a key or a
+  click hides it; `ShowPadLegend` turns it off), the foot of the map shows icons — an Xbox pad's coloured
+  letters, PlayStation's drawn ✕○□△, Nintendo's letters, shoulder and trigger tabs, sticks, the D-pad — with
+  what they do now: at the command prompt A's own job where you stand (*Go down*, *Pick up*, *Enter store*,
+  *Wait*), fire and cast if you can, quaff, read, the wheel, the right stick (*Aim* with a monster to shoot,
+  else *Look*) and LT + D-pad run; and its own set for the reticle, look mode, the wheel, a store, a menu, a
+  question and "Direction?". The new player's tip moves up above it.
   **The command wheel** (AVABand's own; `Angband.Input/CommandWheel.cs`, `MainWindowViewModel.Wheel.cs`,
   `Controls/CommandWheelView.cs`): RT (or F4) opens eight groups round a hub — Use, Combat, Magic, Gear,
   Explore, Travel, Info, Game — the first at the top and the rest clockwise, as the sticks and D-pad

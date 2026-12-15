@@ -15,6 +15,8 @@ public interface IGamepadService
     string Status { get; }
     void CaptureNextButton(Action<string> onButton);
     void UseBindings(InputBindings bindings);
+    /// <summary>The family of the controller used last.</summary>
+    PadStyle Style => PadStyle.Xbox;
 }
 
 /// <summary>A keymap on the Controls tab: its key, and the keys it types (editable).</summary>
@@ -442,7 +444,7 @@ public sealed partial class MainWindowViewModel
             BindingRows.Add(new BindingRow(action)
             {
                 Keys = string.Join(", ", Bindings.KeysFor(action).Select(KeyboardInput.Display)),
-                Button = string.Join(", ", Bindings.ButtonsFor(action)),
+                Button = string.Join(", ", Bindings.ButtonsFor(action).Select(PadName)),
             });
         }
     }

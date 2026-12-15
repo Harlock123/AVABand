@@ -177,6 +177,13 @@
       <DockPanel Margin="16">
         <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,10">
           <TextBlock Text="{Binding GamepadStatus}" Opacity="0.8" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Text="Gamepad buttons shown as" VerticalAlignment="Center" />
+            <ComboBox x:Name="PadStyleChoice" ItemsSource="{Binding PadStyleChoices}" SelectedItem="{Binding PadStyleSetting}" MinWidth="130"
+                      ToolTip.Tip="Auto names and draws the buttons as on the controller in hand (Xbox, PlayStation or Nintendo)" />
+            <CheckBox Content="Show the button legend while playing with a controller" IsChecked="{Binding ShowPadLegend}"
+                      ToolTip.Tip="A corner of the map shows the buttons that matter now and what they do" />
+          </StackPanel>
           <TextBlock Text="Keyboard, mouse and gamepad all trigger the same actions. Mouse: left-click travels (or attacks), right-click shoots or looks, the wheel zooms. Gamepad: D-pad or left stick moves and navigates menus; A confirms (or takes stairs / picks up), B cancels."
                      TextWrapping="Wrap" Opacity="0.7" FontSize="12" />
           <StackPanel Orientation="Horizontal" Spacing="12">

@@ -336,6 +336,38 @@
         </Border>
       </Border>
 
+      <!-- The gamepad's button legend (while playing with a controller): the buttons that matter now, drawn as on the pad in hand. -->
+      <Border x:Name="PadLegend" IsVisible="{Binding IsPadLegendVisible}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+              Margin="8" Padding="10,6" Background="#D8101218" BorderBrush="#445" BorderThickness="1" CornerRadius="6"
+              MaxWidth="640" IsHitTestVisible="False">
+        <ItemsControl ItemsSource="{Binding PadLegend}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel Orientation="Horizontal" ItemSpacing="14" LineSpacing="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PadLegendItem">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <ItemsControl ItemsSource="{Binding Glyphs}" VerticalAlignment="Center">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="2" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PadGlyphRef">
+                      <controls:PadButtonGlyph Button="{Binding Button}" PadStyle="{Binding Style}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding Label}" Foreground="#dde3ee" FontSize="12.5" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
       <!-- Hover to look: what is under the mouse, at the foot of the map. -->
       <Border x:Name="HoverLabel" IsVisible="{Binding HoverText, Converter={x:Static ObjectConverters.IsNotNull}}"
               HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8" Padding="8,3"
@@ -433,7 +465,7 @@
       </Border>
 
       <!-- A hint for new players (each shown once; the option turns them off). -->
-      <Border x:Name="HintBanner" IsVisible="{Binding HasHint}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="16,0,16,14"
+      <Border x:Name="HintBanner" IsVisible="{Binding HasHint}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="{Binding HintBannerMargin}"
               MaxWidth="720" Background="#E0142033" BorderBrush="#3b5b8a" BorderThickness="1" CornerRadius="6" Padding="12,8">
         <DockPanel>
           <Button DockPanel.Dock="Right" Content="×" Command="{Binding DismissHintCommand}" Focusable="False" Padding="6,0"

@@ -90,6 +90,14 @@ the left trigger held, the shoulder buttons step through the hotbar and Y uses t
 opens the right-click menu for the square under the look cursor (or for you), and the D-pad and A
 pick from it.
 
+**Button names and the legend:** while you play with a controller, a legend at the foot of the map
+shows the buttons that matter just now and what they do: at the command prompt what A would do where
+you stand (go down, pick up, enter the store, wait), and the buttons for aiming, the wheel, a menu or a
+question as each comes up. It goes when you use the keyboard or mouse. Buttons are named and drawn
+as on the controller in hand: Xbox (A, B, X, Y, LB, RT…), PlayStation (✕, ○, □, △, L1, R2…) or
+Nintendo (whose bottom button is B; L, ZR…); Settings → Controls can choose one instead, or hide the
+legend. Whatever the pad, confirm is the bottom face button and cancel the right one.
+
 **The command wheel:** every command, a push of a stick and a press away. The right trigger (or
 **F4** on the keyboard) opens a wheel of eight groups — Use, Combat, Magic, Gear, Explore, Travel, Info
 and Game. Point at one with either stick or the D-pad and press A, and a ring of its commands opens;

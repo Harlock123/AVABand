@@ -5,6 +5,11 @@ played; this page keeps it all (Help → What's new...).
 
 ## 2026-12-14
 
+- **Gamepad buttons as on your controller:** while you play with a controller, a legend at the foot
+  of the map shows the buttons that matter now and what they do, A's job changing with where you
+  stand. Buttons are drawn and named for the pad in hand: Xbox, PlayStation or Nintendo (or choose
+  one in Settings → Controls, where the legend can be turned off too).
+
 - **A command wheel for the gamepad:** the right trigger (or F4) opens a wheel of eight groups —
   Use, Combat, Magic, Gear, Explore, Travel, Info and Game — each a ring of commands, so everything
   the keyboard does is a push of a stick and a press of A away. Hold the trigger, point and let go

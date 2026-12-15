@@ -38,7 +38,7 @@ public sealed partial class MainWindowViewModel
     public event Action<KeyCommandsViewModel>? KeyCommandsRequested;
 
     [RelayCommand]
-    public void ShowKeyCommands() => KeyCommandsRequested?.Invoke(new KeyCommandsViewModel(Bindings));
+    public void ShowKeyCommands() => KeyCommandsRequested?.Invoke(new KeyCommandsViewModel(Bindings, PadStyle));
 
     /// <summary>'?': the help pages.</summary>
     public event Action<HelpViewModel>? HelpRequested;

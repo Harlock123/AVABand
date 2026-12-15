@@ -16,6 +16,9 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         // Tunnel so game keys work regardless of which element has focus (menus handle their own).
+        // The keyboard or the mouse used: the gamepad's button legend goes until the controller is used again.
+        AddHandler(KeyDownEvent, (_, _) => (DataContext as MainWindowViewModel)?.NoteInputDevice(InputDevice.Keyboard), RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(PointerPressedEvent, (_, _) => (DataContext as MainWindowViewModel)?.NoteInputDevice(InputDevice.Mouse), RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(KeyDownEvent, OnGameKeyDown, RoutingStrategies.Tunnel);
         // A long prompt (a spell list, a shop's service list) fits within the map and scrolls.
         if (this.FindControl<Panel>("Overlay") is { } fitTo)
@@ -487,6 +490,7 @@ public partial class MainWindow : Window
     /// </summary>
     public void HandleGamepadAction(InputAction action)
     {
+        (DataContext as MainWindowViewModel)?.NoteInputDevice(InputDevice.Gamepad);
         if ((DataContext as MainWindowViewModel)?.SceneTakesInput(null) == true) return; // (as a key: see OnGameKeyDown)
         if (DataContext is MainWindowViewModel { IsRunningSteps: true } running)
         {
@@ -500,6 +504,7 @@ public partial class MainWindow : Window
             return;
         }
         (DataContext as MainWindowViewModel)?.HandleAction(action);
+        (DataContext as MainWindowViewModel)?.RefreshPadLegend(); // (whatever the button led to: a menu, a question...)
     }
 
     /// <summary>A gamepad button let go (the command wheel's hold-point-release), unless a dialog or replay has the pad.</summary>
@@ -507,14 +512,18 @@ public partial class MainWindow : Window
     {
         if (DataContext is not MainWindowViewModel vm || _replaying || OpenDialog is not null) return;
         vm.ActionReleased(action, held);
+        vm.RefreshPadLegend();
     }
 
     /// <summary>The gamepad's right stick: aims or looks around, unless a dialog, a scene, a run or a replay has the pad.</summary>
     public void HandleRightStick(Angband.Input.StickPush push)
     {
-        if (DataContext is not MainWindowViewModel vm || _replaying || OpenDialog is not null || vm.IsRunningSteps) return;
+        if (DataContext is not MainWindowViewModel vm) return;
+        vm.NoteInputDevice(InputDevice.Gamepad);
+        if (_replaying || OpenDialog is not null || vm.IsRunningSteps) return;
         if (vm.SceneTakesInput(null)) return;
         vm.RightStick(push);
+        vm.RefreshPadLegend();
     }
 
     /// <summary>Opens the list of saved characters.</summary>

@@ -23,6 +23,9 @@ public sealed unsafe class SdlGamepadProvider : IInputProvider
     }
 
     public GamepadMapper Mapper { get; }
+
+    /// <summary>The family of the controller used last (or connected last): how its buttons are named and drawn.</summary>
+    public PadStyle Style { get; private set; } = PadStyle.Xbox;
     public InputDevice Device => InputDevice.Gamepad;
     public event Action<InputAction>? ActionTriggered;
 
@@ -43,6 +46,9 @@ public sealed unsafe class SdlGamepadProvider : IInputProvider
         {
             var sdl = Sdl.GetApi();
             sdl.SetHint(Sdl.HintJoystickAllowBackgroundEvents, "1");
+            // Buttons by position, whatever is printed on them: A is always the bottom face button (on a
+            // Nintendo pad, the one marked B), so confirm and cancel sit in the same places on every pad.
+            sdl.SetHint(Sdl.HintGamecontrollerUseButtonLabels, "0");
             if (sdl.Init(Sdl.InitGamecontroller | Sdl.InitEvents) < 0)
             {
                 Trace.WriteLine($"SDL controller init failed: {sdl.GetErrorS()}");
@@ -74,12 +80,14 @@ public sealed unsafe class SdlGamepadProvider : IInputProvider
                     if (_controllers.Remove(e.Cdevice.Which, out var gone)) _sdl.GameControllerClose((GameController*)gone);
                     break;
                 case EventType.Controllerbuttondown:
+                    UsedBy(e.Cbutton.Which);
                     Mapper.ButtonDown(ButtonName((GameControllerButton)e.Cbutton.Button), now);
                     break;
                 case EventType.Controllerbuttonup:
                     Mapper.ButtonUp(ButtonName((GameControllerButton)e.Cbutton.Button), now);
                     break;
                 case EventType.Controlleraxismotion:
+                    if (Math.Abs((int)e.Caxis.Value) > 16000) UsedBy(e.Caxis.Which);
                     Axis((GameControllerAxis)e.Caxis.Axis, e.Caxis.Value, now);
                     break;
             }
@@ -109,7 +117,16 @@ public sealed unsafe class SdlGamepadProvider : IInputProvider
         var controller = _sdl.GameControllerOpen(deviceIndex);
         if (controller == null) return;
         var joystick = _sdl.GameControllerGetJoystick(controller);
-        _controllers[_sdl.JoystickInstanceID(joystick)] = (nint)controller;
+        var id = _sdl.JoystickInstanceID(joystick);
+        _controllers[id] = (nint)controller;
+        UsedBy(id);
+    }
+
+    /// <summary>Notes the controller just used, so its family's names and icons are shown.</summary>
+    private void UsedBy(int instanceId)
+    {
+        if (_controllers.TryGetValue(instanceId, out var c))
+            Style = PadGlyphs.StyleForType(_sdl.GameControllerGetType((GameController*)c).ToString());
     }
 
     /// <summary>Maps SDL's button enum to the names used in <see cref="InputBindings"/>.</summary>

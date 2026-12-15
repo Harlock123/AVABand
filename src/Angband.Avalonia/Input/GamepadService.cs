@@ -7,6 +7,7 @@ namespace Angband.Avalonia.Input;
 public sealed class GamepadService(SdlGamepadProvider provider) : IGamepadService
 {
     public string Status => provider.Status;
+    public PadStyle Style => provider.Style;
     public void CaptureNextButton(Action<string> onButton) => provider.Mapper.CaptureNextButton = onButton;
     public void UseBindings(InputBindings bindings) => provider.Mapper.Bindings = bindings;
 }
