@@ -124,7 +124,7 @@ public sealed partial class MainWindowViewModel
         }
         void Control(string control, string label) => items.Add(new([control], label, style));
 
-        if (IsShowingTitle || _game.Player.IsDead) { }
+        if (IsShowingTitle || _game.Player.IsDead || IsInscribing) { } // (writing: the on-screen keyboard shows its own buttons)
         else if (IsWheelOpen)
         {
             Control(PadGlyphs.RightStickMove, "Point");

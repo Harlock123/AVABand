@@ -2179,6 +2179,20 @@ the context action, or a game command.
   *Wait*), fire and cast if you can, quaff, read, the wheel, the right stick (*Aim* with a monster to shoot,
   else *Look*) and LT + D-pad run; and its own set for the reticle, look mode, the wheel, a store, a menu, a
   question and "Direction?". The new player's tip moves up above it.
+  **The on-screen keyboard** (AVABand's own; `Angband.Input/OnScreenKeyboard.cs`, `Input/PadKeyboard.cs`,
+  `Controls/OnScreenKeyboardView.cs`): typing with a gamepad. It comes up under the inscription box (inscribe,
+  `:` note, a map pin) when the controller was the last thing used — or with any button while that box is open
+  — and under a dialog's text box when A is pressed on it (character name, last words, searches), in that
+  window's overlay layer, centred under the box (above it if there is no room). Five rows: digits, three of
+  letters (shift and rub-out beside the last) and a bottom row of the symbols page, ←, a wide space, → and
+  Done; the symbols page has `!@#$%^&*()`, `-_=+[]{}\|`, `;:"'<>/?`~` and more. The D-pad or a stick moves
+  (up and down to the nearest key, rows being of different widths; edges wrap; a held stick steps on after
+  330 ms), A types the lit key; and as shortcuts, X rubs out, Y spaces, LT shifts (once; twice locks), RT
+  turns the page, LB/RB move the caret, Start is Done and B closes — the buttons as bound to fire, cast,
+  throw, the wheel, quaff, read, settings and cancel, drawn as on the pad in hand. Typing replaces a
+  selection, keeps the box's length limit and starts at the end of what's there. Done writes an inscription,
+  B cancels it; in a dialog, B leaves what was typed. While it's up it has the controller, but only in its
+  own window and that window's dialog.
   **The command wheel** (AVABand's own; `Angband.Input/CommandWheel.cs`, `MainWindowViewModel.Wheel.cs`,
   `Controls/CommandWheelView.cs`): RT (or F4) opens eight groups round a hub — Use, Combat, Magic, Gear,
   Explore, Travel, Info, Game — the first at the top and the rest clockwise, as the sticks and D-pad

@@ -362,13 +362,29 @@ public partial class MainWindow : Window
             ApplyFullScreen(full.IsFullScreen);
             return;
         }
-        if (e.PropertyName != nameof(MainWindowViewModel.IsInscribing) || sender is not MainWindowViewModel { IsInscribing: true }) return;
+        if (e.PropertyName != nameof(MainWindowViewModel.IsInscribing) || sender is not MainWindowViewModel vm) return;
         if (this.FindControl<TextBox>("InscriptionBox") is not { } box) return;
-        Dispatcher.UIThread.Post(() =>
+        if (!vm.IsInscribing)
+        {
+            PadKeyboard.CloseFor(box); // (written or cancelled from the keyboard)
+            return;
+        }
+        // Playing with a controller, the on-screen keyboard comes up with it.
+        if (vm.UsingGamepad) Dispatcher.UIThread.Post(() => OpenKeyboardForInscription(vm));
+        else Dispatcher.UIThread.Post(() =>
         {
             box.Focus();
             box.SelectAll();
         });
+    }
+
+    /// <summary>The on-screen keyboard under the inscription box: Done writes it, B cancels it.</summary>
+    public void OpenKeyboardForInscription(MainWindowViewModel vm)
+    {
+        if (!vm.IsInscribing || this.FindControl<TextBox>("InscriptionBox") is not { } box) return;
+        box.UpdateLayout();
+        PadKeyboard.Open(box, vm.Bindings, vm.PadStyle, onDone: vm.CommitInscription, onCancel: vm.CancelInscription);
+        vm.RefreshPadLegend();
     }
 
     private void OnNewCharacterRequested() => OpenCharacterCreation();
@@ -491,6 +507,8 @@ public partial class MainWindow : Window
     public void HandleGamepadAction(InputAction action)
     {
         (DataContext as MainWindowViewModel)?.NoteInputDevice(InputDevice.Gamepad);
+        // The on-screen keyboard has the controller while it is up (in this window or a dialog).
+        if (PadKeyboard.IsOpenIn(this, OpenDialog) && PadKeyboard.Handle(action)) return;
         if ((DataContext as MainWindowViewModel)?.SceneTakesInput(null) == true) return; // (as a key: see OnGameKeyDown)
         if (DataContext is MainWindowViewModel { IsRunningSteps: true } running)
         {
@@ -500,7 +518,16 @@ public partial class MainWindow : Window
         }
         if (OpenDialog is { } dialog)
         {
-            DialogPad.Handle(dialog, action);
+            // A on a text box (a name, last words, a search): the on-screen keyboard, to type with.
+            if (action == InputAction.Confirm && DialogPad.Focused(dialog) is TextBox field && DataContext is MainWindowViewModel padVm)
+                PadKeyboard.Open(field, padVm.Bindings, padVm.PadStyle);
+            else DialogPad.Handle(dialog, action);
+            return;
+        }
+        // Writing an inscription, a note or a pin's words without the keyboard up: any button brings it.
+        if (DataContext is MainWindowViewModel { IsInscribing: true } writing)
+        {
+            OpenKeyboardForInscription(writing);
             return;
         }
         (DataContext as MainWindowViewModel)?.HandleAction(action);
@@ -520,6 +547,11 @@ public partial class MainWindow : Window
     {
         if (DataContext is not MainWindowViewModel vm) return;
         vm.NoteInputDevice(InputDevice.Gamepad);
+        if (PadKeyboard.IsOpenIn(this, OpenDialog))
+        {
+            PadKeyboard.Stick(push);
+            return;
+        }
         if (_replaying || OpenDialog is not null || vm.IsRunningSteps) return;
         if (vm.SceneTakesInput(null)) return;
         vm.RightStick(push);

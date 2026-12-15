@@ -98,6 +98,13 @@ as on the controller in hand: Xbox (A, B, X, Y, LB, RT…), PlayStation (✕, �
 Nintendo (whose bottom button is B; L, ZR…); Settings → Controls can choose one instead, or hide the
 legend. Whatever the pad, confirm is the bottom face button and cancel the right one.
 
+**Typing with the controller:** an inscription, a note or a map pin's words bring up a keyboard on
+the screen when you're playing with a controller, and A on a text box in a window (a character's name,
+last words, a search) does the same. Move over the keys with the D-pad or a stick and press A to type.
+X rubs out, Y types a space, LT is shift (twice for capitals), RT turns to the symbols (@, !, {, = and
+the rest inscriptions use), LB and RB move the caret, Start is done (an inscription is written) and B
+closes it (an inscription is cancelled; a name keeps what you typed).
+
 **The command wheel:** every command, a push of a stick and a press away. The right trigger (or
 **F4** on the keyboard) opens a wheel of eight groups — Use, Combat, Magic, Gear, Explore, Travel, Info
 and Game. Point at one with either stick or the D-pad and press A, and a ring of its commands opens;
