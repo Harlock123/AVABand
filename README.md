@@ -305,7 +305,7 @@ To build one yourself:
 ```
 dotnet publish src/Angband.Avalonia/Angband.Avalonia.csproj -c Release -r linux-x64 --self-contained \
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
-  -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish/linux-x64
+  -p:EnableCompressionInSingleFile=true -o publish/linux-x64
 ```
 
 or just `dotnet run --project src/Angband.Avalonia` to play from source.
