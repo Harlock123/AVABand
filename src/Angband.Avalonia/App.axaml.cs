@@ -68,6 +68,8 @@ public partial class App : Application
             };
             // Through the window, so the B button can close dialogs and the game ignores the pad behind them.
             if (pad is not null) pad.ActionTriggered += mainWindow.HandleGamepadAction;
+            // A button let go: holding the wheel's button, pointing and letting go chooses.
+            if (pad is not null) pad.Mapper.ActionReleased += mainWindow.HandleGamepadRelease;
             // The right stick aims a reticle at monsters, or looks around the map; let go and the view comes back.
             if (pad is not null)
             {

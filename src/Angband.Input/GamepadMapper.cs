@@ -41,12 +41,21 @@ public sealed class GamepadMapper(InputBindings bindings)
 
     public event Action<InputAction>? ActionTriggered;
 
+    /// <summary>
+    /// A button's action let go, with how long it was held (not for movement, nor a shift button or
+    /// chord): hold a button, point, let go (the command wheel's quick way).
+    /// </summary>
+    public event Action<InputAction, TimeSpan>? ActionReleased;
+
+    private readonly Dictionary<string, TimeSpan> _pressedAt = new(StringComparer.Ordinal);
+
     /// <summary>When set, the next button press is reported here instead (for rebinding), then cleared.</summary>
     public Action<string>? CaptureNextButton { get; set; }
 
     public void ButtonDown(string button, TimeSpan now)
     {
         if (!_held.Add(button)) return;
+        _pressedAt[button] = now;
         if (CaptureNextButton is { } capture)
         {
             CaptureNextButton = null;
@@ -75,9 +84,13 @@ public sealed class GamepadMapper(InputBindings bindings)
     public void ButtonUp(string button, TimeSpan now)
     {
         if (!_held.Remove(button)) return;
+        var held = _pressedAt.Remove(button, out var at) ? now - at : TimeSpan.Zero;
         if (IsMovementButton(button)) UpdateDirection(now);
-        else if (IsShift(button) && !_chordUsed && Bindings.ForButton(button) is var action and not InputAction.None)
-            ActionTriggered?.Invoke(action);
+        else if (IsShift(button))
+        {
+            if (!_chordUsed && Bindings.ForButton(button) is var action and not InputAction.None) ActionTriggered?.Invoke(action);
+        }
+        else if (Bindings.ForButton(button) is var released and not InputAction.None) ActionReleased?.Invoke(released, held);
     }
 
     /// <summary>A button some chord binding starts with.</summary>

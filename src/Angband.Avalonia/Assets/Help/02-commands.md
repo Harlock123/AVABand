@@ -85,10 +85,18 @@ keyset* switches between those two. Any key can be rebound there too.
 ## Gamepad
 
 The D-pad or left stick moves; A confirms (or takes stairs, picks up), B cancels, X fires, Y
-casts. Hold the left trigger with a direction to run, or with A to repeat the last command. With
+casts. The right trigger opens the **command wheel** (below). Hold the left trigger with a direction to run, or with A to repeat the last command. With
 the left trigger held, the shoulder buttons step through the hotbar and Y uses the slot chosen; X
 opens the right-click menu for the square under the look cursor (or for you), and the D-pad and A
 pick from it.
+
+**The command wheel:** every command, a push of a stick and a press away. The right trigger (or
+**F4** on the keyboard) opens a wheel of eight groups — Use, Combat, Magic, Gear, Explore, Travel, Info
+and Game. Point at one with either stick or the D-pad and press A, and a ring of its commands opens;
+point at one and press A to run it. B goes back a ring, and the trigger again puts the wheel away. Or
+hold the trigger, point, and let go: what you pointed at is chosen. Commands with nothing to work on
+just now (no wand to aim, no spells to cast) are dimmed. The wheel opens where you left it, on the
+group and command you used last. Its layout can be changed in `bindings.json` (see the README).
 
 **Aiming with the right stick:** with a monster in view, flick the right stick toward one and a
 reticle lands on it, with the line of fire drawn to it. Flick again to jump to the next monster that

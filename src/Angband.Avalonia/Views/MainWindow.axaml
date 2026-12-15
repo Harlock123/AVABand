@@ -501,6 +501,10 @@
           </Panel>
         </DockPanel>
       </Border>
+
+      <!-- The gamepad's command wheel (the right trigger): eight groups, each a ring of commands; drawn over everything on the map. -->
+      <controls:CommandWheelView x:Name="CommandWheel" IsVisible="{Binding IsWheelOpen}" State="{Binding WheelView}"
+                                 HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsHitTestVisible="False" />
       </Panel>
       </LayoutTransformControl>
     </Panel>

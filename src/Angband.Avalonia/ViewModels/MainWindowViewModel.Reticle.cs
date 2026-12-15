@@ -31,6 +31,11 @@ public sealed partial class MainWindowViewModel
     public void RightStick(StickPush push)
     {
         if (push.Direction == Direction.Here) return;
+        if (IsWheelOpen)
+        {
+            PointWheel(push.Direction);
+            return;
+        }
         if (IsPeeking)
         {
             Peek(push.Direction);

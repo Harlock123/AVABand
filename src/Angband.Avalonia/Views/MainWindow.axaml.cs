@@ -502,6 +502,13 @@ public partial class MainWindow : Window
         (DataContext as MainWindowViewModel)?.HandleAction(action);
     }
 
+    /// <summary>A gamepad button let go (the command wheel's hold-point-release), unless a dialog or replay has the pad.</summary>
+    public void HandleGamepadRelease(Angband.Input.InputAction action, TimeSpan held)
+    {
+        if (DataContext is not MainWindowViewModel vm || _replaying || OpenDialog is not null) return;
+        vm.ActionReleased(action, held);
+    }
+
     /// <summary>The gamepad's right stick: aims or looks around, unless a dialog, a scene, a run or a replay has the pad.</summary>
     public void HandleRightStick(Angband.Input.StickPush push)
     {

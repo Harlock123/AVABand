@@ -95,6 +95,11 @@ public sealed partial class MainWindowViewModel
             }
             return;
         }
+        if (IsWheelOpen)
+        {
+            WheelAction(action);
+            return;
+        }
         if (ReplayAction(action)) return;
         if (IsEnteringNumber)
         {
@@ -256,6 +261,7 @@ public sealed partial class MainWindowViewModel
             case InputAction.HotbarPrevious: MoveHotbarCursor(-1); break;
             case InputAction.HotbarUse: UseHotbar(HotbarCursor); break;
             case InputAction.ContextMenu: OpenContextMenuHere(); break;
+            case InputAction.CommandWheel: OpenWheel(); break;
             case InputAction.DescribeSurroundings: DescribeSurroundings(); break;
             case InputAction.ShowTrail: ShowTrail(); break;
             case InputAction.QuestLog: ShowQuestLog(); break;
@@ -494,6 +500,7 @@ public sealed partial class MainWindowViewModel
             foreach (var (button, action) in Bindings.Buttons) preset.Buttons[button] = action;
         }
         foreach (var (chord, action) in Bindings.Keymaps) preset.Keymaps[chord] = action; // keymaps stay
+        preset.Wheel = Bindings.Wheel; // and the command wheel's layout
         Bindings = preset;
         _gamepad?.UseBindings(Bindings);
         if (keyset != InputBindings.Keyset.Avaband && OptionValue(DisplayOptions.RoguelikeKeys) != (keyset == InputBindings.Keyset.Roguelike))

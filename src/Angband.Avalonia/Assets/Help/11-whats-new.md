@@ -5,6 +5,12 @@ played; this page keeps it all (Help → What's new...).
 
 ## 2026-12-14
 
+- **A command wheel for the gamepad:** the right trigger (or F4) opens a wheel of eight groups —
+  Use, Combat, Magic, Gear, Explore, Travel, Info and Game — each a ring of commands, so everything
+  the keyboard does is a push of a stick and a press of A away. Hold the trigger, point and let go
+  for speed. Commands with nothing to work on are dimmed. Wield, which the right trigger used to do,
+  is in Gear.
+
 - **Aim with the gamepad's right stick:** with a monster in view, flick the right stick toward it
   and a reticle lands there, the line of fire drawn to it. Flick again to jump to the next monster
   that way, or hold the stick to move a square at a time. X fires, Y casts and LT throws at the

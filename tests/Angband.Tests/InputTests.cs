@@ -191,10 +191,10 @@ public class InputTests
         pad.Trigger("RightTrigger", 0.9, T0);
         pad.Trigger("RightTrigger", 0.45, T0); // not released yet (hysteresis)
         pad.Trigger("RightTrigger", 0.9, T0);
-        Assert.Equal([InputAction.Wield], actions);
+        Assert.Equal([InputAction.CommandWheel], actions);
         pad.Trigger("RightTrigger", 0.0, T0);
         pad.Trigger("RightTrigger", 0.9, T0);
-        Assert.Equal([InputAction.Wield, InputAction.Wield], actions);
+        Assert.Equal([InputAction.CommandWheel, InputAction.CommandWheel], actions);
     }
 
     [Fact]

@@ -18,6 +18,15 @@ public sealed class InputBindings
     /// <summary>Keymaps (Angband): a key chord and the keys it types (see <see cref="KeymapText"/>).</summary>
     public Dictionary<string, string> Keymaps { get; init; } = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// The gamepad's command wheel, if the player has laid it out their own way (in this file); null for
+    /// <see cref="CommandWheel.DefaultLayout"/>.
+    /// </summary>
+    public List<WheelSlice>? Wheel { get; set; }
+
+    /// <summary>The command wheel's groups: the player's own layout, or the one it comes with.</summary>
+    public IReadOnlyList<WheelSlice> WheelLayout() => Wheel is { Count: > 0 } own ? own : CommandWheel.DefaultLayout();
+
     /// <summary>The keymap for the first of these chords that has one, if any.</summary>
     public string? KeymapFor(IEnumerable<string> chords) =>
         chords.Select(c => Keymaps.GetValueOrDefault(c)).FirstOrDefault(a => !string.IsNullOrEmpty(a));
@@ -145,6 +154,7 @@ public sealed class InputBindings
         K(InputAction.JumpNextLevel, "F8");
         K(InputAction.JumpToTown, "F9");
         K(InputAction.ShowWholeMap, "F7");
+        K(InputAction.CommandWheel, "F4"); // (the gamepad's right trigger; arrows or the keypad point, Enter chooses)
 
         void P(InputAction a, string button) => b.Buttons[button] = a;
         P(InputAction.MoveNorth, "DPadUp");
@@ -158,7 +168,7 @@ public sealed class InputBindings
         P(InputAction.Quaff, "LeftShoulder");
         P(InputAction.Read, "RightShoulder");
         P(InputAction.Throw, "LeftTrigger");
-        P(InputAction.Wield, "RightTrigger");
+        P(InputAction.CommandWheel, "RightTrigger"); // (every other command is on the wheel: wield is in its Gear ring)
         P(InputAction.Rest, "Back");
         P(InputAction.OpenSettings, "Start");
         P(InputAction.Hold, "LeftStick");
@@ -280,9 +290,11 @@ public sealed class InputBindings
                 Keys = new Dictionary<string, InputAction>(loaded.Keys, StringComparer.Ordinal),
                 Buttons = new Dictionary<string, InputAction>(loaded.Buttons, StringComparer.Ordinal),
                 Keymaps = new Dictionary<string, string>(loaded.Keymaps ?? [], StringComparer.Ordinal),
+                Wheel = loaded.Wheel,
             };
             bindings.MoveHelpToQuestionMark();
             bindings.MoveHotbarStepsOffAltArrows();
+            bindings.MoveWieldOffRightTrigger();
             bindings.AddMissingDefaults();
             return bindings;
         }
@@ -320,6 +332,16 @@ public sealed class InputBindings
             Keys.Remove(old);
             if (!Keys.ContainsKey(now)) Keys[now] = action;
         }
+    }
+
+    /// <summary>
+    /// Bindings saved before the command wheel had wield on the right trigger. As long as that is still
+    /// so (nobody chose otherwise) and nothing opens the wheel, the trigger opens the wheel, where wield is.
+    /// </summary>
+    public void MoveWieldOffRightTrigger()
+    {
+        if (Buttons.GetValueOrDefault("RightTrigger") == InputAction.Wield && !Buttons.ContainsValue(InputAction.CommandWheel))
+            Buttons["RightTrigger"] = InputAction.CommandWheel;
     }
 
     /// <summary>

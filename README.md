@@ -2157,7 +2157,7 @@ the context action, or a game command.
 - **Gamepad** (SDL2 via Silk.NET, native libraries for Windows/Linux/macOS; `--no-gamepad` disables):
   D-pad or left stick move in eight directions with hold-to-repeat and navigate menus; A confirms
   (or takes the stairs / picks up), B cancels, X fires, Y casts, LB quaffs, RB reads, LT throws,
-  RT wields, Back rests, Start opens settings, left stick click holds, right stick click toggles tiles.
+  RT opens the command wheel (below), Back rests, Start opens settings, left stick click holds, right stick click toggles tiles.
   The left trigger is also a shift: LT + direction runs (after a 60 ms grace, so two D-pad
   buttons pressed a moment apart run diagonally rather than straight first), LT + A repeats the last command, LT + the
   shoulders step a cursor through the hotbar (highlighted once used) and LT + Y uses that slot,
@@ -2165,6 +2165,18 @@ the context action, or a game command.
   lines the D-pad and A pick; and LT tapped on its own throws when let go. (On a keyboard: `&` for
   that menu, Alt+[/] and Alt+Enter for the hotbar cursor — Alt+←/→ until Alt with the arrows came to look around the map; saved bindings move along by themselves.) (Chords are ordinary bindings — `LeftTrigger+A`,
   `LeftTrigger+DPad` for running — so any button can be made a shift in `bindings.json`.)
+  **The command wheel** (AVABand's own; `Angband.Input/CommandWheel.cs`, `MainWindowViewModel.Wheel.cs`,
+  `Controls/CommandWheelView.cs`): RT (or F4) opens eight groups round a hub — Use, Combat, Magic, Gear,
+  Explore, Travel, Info, Game — the first at the top and the rest clockwise, as the sticks and D-pad
+  point; A on a group opens its ring of up to eight commands, A on a command runs it, B goes back a ring
+  (or closes), RT again closes. Holding RT 250 ms or more, pointing and letting go chooses too (a
+  quicker tap leaves it up). While it's up it takes the pad: nothing else moves or acts. A command with
+  nothing to work on (no wand to aim, no launcher to fire, no spells, no hireling) is drawn dim and still
+  says why when chosen; it reopens on the group and command used last. Wield, which RT used to do, is
+  in Gear (saved bindings with wield still on RT move to the wheel; a player who put the wheel
+  elsewhere keeps theirs). The layout is the `Wheel` list in `bindings.json` — absent, the default:
+  `[{"Label": "Potions", "Ring": [{"Label": "Quaff", "Action": "Quaff"}, ...]}, ...]`, groups of up to
+  eight `InputAction`s.
   **The right stick aims** (AVABand's own; `MainWindowViewModel.Reticle.cs`, `Angband.Input/ReticleSnap.cs`):
   with a monster that can be shot in view, a flick puts target mode's cursor — a reticle, the line of
   fire drawn to it — on the monster most nearly that way (within 50° of the stick's line, nearer and

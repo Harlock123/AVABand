@@ -112,6 +112,8 @@ public enum InputAction
     /// saved bindings keep their meaning.
     /// </summary>
     HirelingFollow, HirelingHold, HirelingAttack,
+    /// <summary>The gamepad's command wheel (AVABand's own). Added last so saved bindings keep their meaning.</summary>
+    CommandWheel,
 }
 
 public enum InputDevice { Keyboard, Mouse, Gamepad }

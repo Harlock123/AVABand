@@ -110,6 +110,7 @@ public sealed partial class KeyCommandsViewModel : ObservableObject
             (InputAction.Locate, "Scroll the map half a screen at a time; Esc comes back"),
             (InputAction.CenterMap, "Centre the map on you once (when it isn't kept centred)"),
             (InputAction.ContextMenu, "The right-click menu: for the square under the look cursor, or for you"),
+            (InputAction.CommandWheel, "The command wheel: every command in eight groups; point with a stick, the D-pad or the arrows, choose with A or Enter"),
             (InputAction.DescribeSurroundings, "Say what is around you: hit points, where, monsters and objects in view, stairs"),
             (InputAction.ShowTrail, "Show where you've been on this level: your last 40 squares, for a moment"),
             (InputAction.QuestLog, "Quest log: the quests and notice-board jobs you've taken, and how far along each is"),
