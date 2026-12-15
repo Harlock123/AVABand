@@ -13,7 +13,7 @@ namespace Angband.Input;
 /// </summary>
 public sealed class GamepadMapper(InputBindings bindings)
 {
-    /// <summary>Stick deflection (0..1) needed to count as a direction.</summary>
+    /// <summary>Stick deflection (0..1) needed to count as a direction, unless the player sets their own (<see cref="StickSettings"/>; so for the repeats too).</summary>
     public const double StickDeadZone = 0.5;
     /// <summary>Trigger pull (0..1) that counts as a press.</summary>
     public const double TriggerThreshold = 0.5;
@@ -49,17 +49,44 @@ public sealed class GamepadMapper(InputBindings bindings)
 
     private readonly Dictionary<string, TimeSpan> _pressedAt = new(StringComparer.Ordinal);
 
-    /// <summary>When set, the next button press is reported here instead (for rebinding), then cleared.</summary>
-    public Action<string>? CaptureNextButton { get; set; }
+    /// <summary>
+    /// When set, the next button (or chord) pressed is reported here instead of acting (for rebinding),
+    /// then cleared: one button, once it is let go, or two, the first held while the second is pressed
+    /// (<c>LeftTrigger+A</c>). Buttons already held when it is set don't count.
+    /// </summary>
+    public Action<string>? CaptureNextButton
+    {
+        get => _capture;
+        set
+        {
+            _capture = value;
+            _captured.Clear();
+        }
+    }
+
+    private Action<string>? _capture;
+    /// <summary>Buttons pressed since the capture began, in order.</summary>
+    private readonly List<string> _captured = [];
+    /// <summary>Buttons caught by a capture, still held: their release does nothing.</summary>
+    private readonly HashSet<string> _swallowed = [];
+
+    private void Captured(string chord)
+    {
+        var report = _capture!;
+        _swallowed.UnionWith(_captured.Where(_held.Contains));
+        _capture = null;
+        _captured.Clear();
+        report(chord);
+    }
 
     public void ButtonDown(string button, TimeSpan now)
     {
         if (!_held.Add(button)) return;
         _pressedAt[button] = now;
-        if (CaptureNextButton is { } capture)
+        if (_capture is not null)
         {
-            CaptureNextButton = null;
-            capture(button);
+            _captured.Add(button);
+            if (_captured.Count == 2) Captured(_captured[0] + "+" + _captured[1]);
             return;
         }
         if (IsMovementButton(button))
@@ -85,6 +112,16 @@ public sealed class GamepadMapper(InputBindings bindings)
     {
         if (!_held.Remove(button)) return;
         var held = _pressedAt.Remove(button, out var at) ? now - at : TimeSpan.Zero;
+        if (_capture is not null)
+        {
+            if (_captured.Count == 1 && _captured[0] == button) Captured(button);
+            return; // (one held from before the capture began: its release does nothing either)
+        }
+        if (_swallowed.Remove(button))
+        {
+            if (IsMovementButton(button)) UpdateDirection(now);
+            return;
+        }
         if (IsMovementButton(button)) UpdateDirection(now);
         else if (IsShift(button))
         {
@@ -102,8 +139,24 @@ public sealed class GamepadMapper(InputBindings bindings)
 
     private string? HeldShift(string? except = null) => _held.FirstOrDefault(b => b != except && IsShift(b));
 
-    /// <summary>Left stick position, each axis -1..1 (y down is positive, as SDL reports it).</summary>
+    /// <summary>How the sticks feel (from the bindings).</summary>
+    private StickSettings Sticks => Bindings.Sticks;
+
+    /// <summary>Left stick position, each axis -1..1 (y down is positive, as SDL reports it): it moves, or aims if the sticks are swapped.</summary>
     public void LeftStick(double x, double y, TimeSpan now)
+    {
+        if (Sticks.SwapSticks) AimStick(x, y, now);
+        else MoveStick(x, y, now);
+    }
+
+    /// <summary>Right stick position: it aims (or looks), or moves if the sticks are swapped.</summary>
+    public void RightStick(double x, double y, TimeSpan now)
+    {
+        if (Sticks.SwapSticks) MoveStick(x, y, now);
+        else AimStick(x, y, now);
+    }
+
+    private void MoveStick(double x, double y, TimeSpan now)
     {
         (_stickX, _stickY) = (x, y);
         UpdateDirection(now);
@@ -122,7 +175,7 @@ public sealed class GamepadMapper(InputBindings bindings)
     {
         if (_peekDirection is { } look && now >= _nextPeek)
         {
-            _nextPeek = now + PeekInterval;
+            _nextPeek = now + Sticks.AimInterval;
             RepeatRightStick(look, now);
         }
         if (_runAt is { } runAt && now >= runAt)
@@ -133,7 +186,7 @@ public sealed class GamepadMapper(InputBindings bindings)
             return;
         }
         if (_heldDirection is not { } dir || now < _nextRepeat) return;
-        _nextRepeat = now + RepeatInterval;
+        _nextRepeat = now + Sticks.RepeatInterval;
         ActionTriggered?.Invoke(InputActions.FromDirection(dir));
     }
 
@@ -151,14 +204,14 @@ public sealed class GamepadMapper(InputBindings bindings)
                 case InputAction.MoveEast: dx++; break;
             }
         }
-        if (dx == 0 && dy == 0) return StickDirection(_stickX, _stickY);
+        if (dx == 0 && dy == 0) return StickDirection(_stickX, _stickY, Sticks.DeadZone);
         return DirectionExtensions.FromOffset(dx, dy);
     }
 
     /// <summary>A stick's direction, snapped to one of eight 45-degree sectors; null inside the dead zone.</summary>
-    public static Direction? StickDirection(double x, double y)
+    public static Direction? StickDirection(double x, double y, double deadZone = StickDeadZone)
     {
-        if (Math.Sqrt(x * x + y * y) < StickDeadZone) return null;
+        if (Math.Sqrt(x * x + y * y) < deadZone) return null;
         var sector = (int)Math.Round(Math.Atan2(y, x) / (Math.PI / 4));
         var (dx, dy) = (((sector % 8) + 8) % 8) switch
         {
@@ -188,18 +241,17 @@ public sealed class GamepadMapper(InputBindings bindings)
     /// <summary>The right stick was let go.</summary>
     public event Action? RightStickReleased;
 
-    /// <summary>Right stick position, each axis -1..1 (y down is positive, as SDL reports it).</summary>
-    public void RightStick(double x, double y, TimeSpan now)
+    private void AimStick(double x, double y, TimeSpan now)
     {
         (_rightX, _rightY) = (x, y);
-        var dir = StickDirection(x, y);
+        var dir = StickDirection(x, y, Sticks.DeadZone);
         if (dir == _peekDirection) return;
         var was = _peekDirection;
         _peekDirection = dir;
         if (dir is { } d)
         {
             _pushedAt = now;
-            _nextPeek = now + PeekInterval;
+            _nextPeek = now + Sticks.AimInterval;
             RightStickPushed?.Invoke(new StickPush(d, x, y, Initial: true, Held: TimeSpan.Zero));
         }
         else if (was is not null) RightStickReleased?.Invoke();
@@ -228,6 +280,6 @@ public sealed class GamepadMapper(InputBindings bindings)
         }
         if (dir is not { } d) return;
         ActionTriggered?.Invoke(InputActions.FromDirection(d));
-        _nextRepeat = now + RepeatDelay;
+        _nextRepeat = now + Sticks.RepeatDelay;
     }
 }

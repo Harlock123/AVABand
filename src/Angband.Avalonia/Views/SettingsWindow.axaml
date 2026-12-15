@@ -177,13 +177,6 @@
       <DockPanel Margin="16">
         <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,10">
           <TextBlock Text="{Binding GamepadStatus}" Opacity="0.8" />
-          <StackPanel Orientation="Horizontal" Spacing="12">
-            <TextBlock Text="Gamepad buttons shown as" VerticalAlignment="Center" />
-            <ComboBox x:Name="PadStyleChoice" ItemsSource="{Binding PadStyleChoices}" SelectedItem="{Binding PadStyleSetting}" MinWidth="130"
-                      ToolTip.Tip="Auto names and draws the buttons as on the controller in hand (Xbox, PlayStation or Nintendo)" />
-            <CheckBox Content="Show the button legend while playing with a controller" IsChecked="{Binding ShowPadLegend}"
-                      ToolTip.Tip="A corner of the map shows the buttons that matter now and what they do" />
-          </StackPanel>
           <TextBlock Text="Keyboard, mouse and gamepad all trigger the same actions. Mouse: left-click travels (or attacks), right-click shoots or looks, the wheel zooms. Gamepad: D-pad or left stick moves and navigates menus; A confirms (or takes stairs / picks up), B cancels."
                      TextWrapping="Wrap" Opacity="0.7" FontSize="12" />
           <StackPanel Orientation="Horizontal" Spacing="12">
@@ -241,6 +234,68 @@
           </ItemsControl>
         </ScrollViewer>
       </DockPanel>
+    </TabItem>
+    <TabItem Header="Gamepad">
+      <ScrollViewer>
+      <StackPanel Margin="16" Spacing="8">
+        <TextBlock Text="{Binding GamepadStatus}" Opacity="0.8" />
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <TextBlock Text="Buttons shown as" VerticalAlignment="Center" />
+          <ComboBox x:Name="PadStyleChoice" ItemsSource="{Binding PadStyleChoices}" SelectedItem="{Binding PadStyleSetting}" MinWidth="130"
+                    ToolTip.Tip="Auto names and draws the buttons as on the controller in hand (Xbox, PlayStation or Nintendo)" />
+          <CheckBox Content="Show the button legend while playing with a controller" IsChecked="{Binding ShowPadLegend}"
+                    ToolTip.Tip="A corner of the map shows the buttons that matter now and what they do" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,8,0,0">
+          <TextBlock Text="Sticks" FontWeight="Bold" VerticalAlignment="Center" />
+          <Button x:Name="ResetSticksButton" Content="Reset sticks" Command="{Binding ResetSticksCommand}" />
+        </StackPanel>
+        <Grid ColumnDefinitions="230,260,80" RowDefinitions="Auto,Auto,Auto,Auto">
+          <TextBlock Grid.Row="0" Text="Dead zone (how far to lean)" VerticalAlignment="Center" />
+          <Slider x:Name="DeadZoneSlider" Grid.Row="0" Grid.Column="1" Minimum="20" Maximum="80" TickFrequency="5" IsSnapToTickEnabled="True"
+                  Value="{Binding StickDeadZonePercent}" ToolTip.Tip="Lower: a light touch moves. Higher: a worn stick that drifts stays put." />
+          <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding StickDeadZonePercent, StringFormat={}{0:0}%}" VerticalAlignment="Center" Margin="8,0" />
+          <TextBlock Grid.Row="1" Text="Held: steps again after" VerticalAlignment="Center" />
+          <Slider x:Name="RepeatDelaySlider" Grid.Row="1" Grid.Column="1" Minimum="100" Maximum="800" TickFrequency="20" IsSnapToTickEnabled="True"
+                  Value="{Binding StickRepeatDelayMs}" ToolTip.Tip="How long a held stick or D-pad waits before walking on" />
+          <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding StickRepeatDelayMs, StringFormat={}{0:0} ms}" VerticalAlignment="Center" Margin="8,0" />
+          <TextBlock Grid.Row="2" Text="...then a step every" VerticalAlignment="Center" />
+          <Slider x:Name="RepeatIntervalSlider" Grid.Row="2" Grid.Column="1" Minimum="40" Maximum="400" TickFrequency="10" IsSnapToTickEnabled="True"
+                  Value="{Binding StickRepeatIntervalMs}" ToolTip.Tip="Walking speed while a direction is held" />
+          <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding StickRepeatIntervalMs, StringFormat={}{0:0} ms}" VerticalAlignment="Center" Margin="8,0" />
+          <TextBlock Grid.Row="3" Text="Aiming: the reticle moves every" VerticalAlignment="Center" />
+          <Slider x:Name="AimIntervalSlider" Grid.Row="3" Grid.Column="1" Minimum="40" Maximum="400" TickFrequency="10" IsSnapToTickEnabled="True"
+                  Value="{Binding StickAimIntervalMs}" ToolTip.Tip="How fast a held aiming stick moves the reticle, or looks around" />
+          <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding StickAimIntervalMs, StringFormat={}{0:0} ms}" VerticalAlignment="Center" Margin="8,0" />
+        </Grid>
+        <CheckBox x:Name="SwapSticksCheck" Content="Swap the sticks: the right stick moves, the left one aims and points" IsChecked="{Binding SwapSticks}" />
+
+        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,8,0,0">
+          <TextBlock Text="Command wheel" FontWeight="Bold" VerticalAlignment="Center" />
+          <Button x:Name="ResetWheelButton" Content="Reset wheel" Command="{Binding ResetWheelCommand}" />
+        </StackPanel>
+        <TextBlock TextWrapping="Wrap" Opacity="0.7" FontSize="12"
+                   Text="The wheel has eight groups round its ring, each opening a ring of up to eight commands. Choose a group, rename it if you like, and pick the command each way of its ring gives." />
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <TextBlock Text="Group" VerticalAlignment="Center" />
+          <ComboBox x:Name="WheelGroupChoice" ItemsSource="{Binding WheelGroupNames}" SelectedIndex="{Binding WheelEditGroup}" MinWidth="140" />
+          <TextBlock Text="Name" VerticalAlignment="Center" />
+          <TextBox x:Name="WheelGroupNameBox" Text="{Binding WheelEditGroupName}" MinWidth="160" MaxLength="16" />
+        </StackPanel>
+        <ItemsControl x:Name="WheelSlotList" ItemsSource="{Binding WheelSlotRows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:WheelSlotRow">
+              <Grid ColumnDefinitions="110,260" Margin="0,2">
+                <TextBlock Text="{Binding WayName}" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" SelectedItem="{Binding Choice}"
+                          ItemsSource="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).WheelCommandChoices}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+      </ScrollViewer>
     </TabItem>
     <TabItem Header="Mods">
       <DockPanel Margin="16">

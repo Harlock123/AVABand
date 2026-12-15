@@ -3,6 +3,15 @@
 The newest changes first. After an update, AVABand shows you what's arrived since you last
 played; this page keeps it all (Help → What's new...).
 
+## 2026-12-15
+
+- **Settings → Gamepad:** lay out the command wheel your way (rename its groups, choose the command
+  on each way of a ring), set the sticks' dead zone and how fast a held direction walks and the
+  reticle moves, or swap the sticks to move with the right and aim with the left. The button style
+  and legend settings have moved here too.
+- **Chords on the controller:** Settings → Controls → *Button…* now takes two buttons as well as one:
+  hold the first and press the second (LB + A, say), and the first becomes a shift like LT.
+
 ## 2026-12-14
 
 - **An on-screen keyboard for the gamepad:** inscriptions, notes, map pins, character names and the

@@ -14,7 +14,7 @@ public sealed record WheelState(string Title, IReadOnlyList<WheelSliceRow> Slice
 // eight groups; a stick or the D-pad points at one and A opens its ring of commands, where A again runs
 // the one pointed at. B goes back a ring, and the trigger again puts it away. Or hold the trigger, point,
 // and let go: the slice pointed at is chosen. Commands you can't use now (no wand to aim, no launcher to
-// fire) are drawn dim, and still say why when chosen. The layout can be changed in bindings.json.
+// fire) are drawn dim, and still say why when chosen. The layout can be changed on Settings → Gamepad.
 public sealed partial class MainWindowViewModel
 {
     /// <summary>Held at least this long, the wheel's button chooses the slice pointed at when let go (a quicker tap leaves the wheel up).</summary>
@@ -122,7 +122,8 @@ public sealed partial class MainWindowViewModel
     }
 
     /// <summary>A group is usable if any command in it is.</summary>
-    private bool SliceAvailable(WheelSlice slice) => slice.Ring is { } ring ? ring.Any(SliceAvailable) : WheelCommandAvailable(slice.Action);
+    private bool SliceAvailable(WheelSlice slice) =>
+        !slice.IsEmpty && (slice.Ring is { } ring ? ring.Any(SliceAvailable) : WheelCommandAvailable(slice.Action));
 
     /// <summary>Whether a command has anything to work on now (a wand to aim, a launcher to fire, spells to cast).</summary>
     public bool WheelCommandAvailable(InputAction action)

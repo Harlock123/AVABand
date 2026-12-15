@@ -77,6 +77,7 @@ public sealed partial class MainWindowViewModel
         _saveBindings = save;
         GamepadStatus = gamepad?.Status ?? "Gamepad support is unavailable.";
         RefreshBindingRows();
+        RefreshPadControls();
     }
 
     public void RefreshGamepadStatus() => GamepadStatus = _gamepad?.Status ?? GamepadStatus;
@@ -467,13 +468,22 @@ public sealed partial class MainWindowViewModel
         }
         _capturingAction = row.Action;
         _capturingKey = false;
-        CaptureHint = $"Press a controller button for \"{row.Label}\"...";
-        _gamepad.CaptureNextButton(button =>
+        CaptureHint = $"Press a controller button for \"{row.Label}\" (or hold one and press another, for a chord)...";
+        _gamepad.CaptureNextButton(caught => CaughtButton(caught, row.Action));
+    }
+
+    /// <summary>A button (or chord) caught for rebinding on the Controls tab.</summary>
+    public void CaughtButton(string caught, InputAction action)
+    {
+        if (CaptureHint is null || _capturingKey || action != _capturingAction) return; // cancelled meanwhile
+        if (InputBindings.ChordToBind(caught, action) is not { } chord)
         {
-            if (CaptureHint is null || _capturingKey) return; // cancelled meanwhile
-            Bindings.BindButton(button, _capturingAction);
             FinishCapture();
-        });
+            CaptureHint = "The D-pad moves, so it can't end a chord (except for Run: hold a button and press a direction).";
+            return;
+        }
+        Bindings.BindButton(chord, action);
+        FinishCapture();
     }
 
     [RelayCommand]
@@ -503,6 +513,7 @@ public sealed partial class MainWindowViewModel
         }
         foreach (var (chord, action) in Bindings.Keymaps) preset.Keymaps[chord] = action; // keymaps stay
         preset.Wheel = Bindings.Wheel; // and the command wheel's layout
+        preset.Sticks = Bindings.Sticks; // and how the sticks feel
         Bindings = preset;
         _gamepad?.UseBindings(Bindings);
         if (keyset != InputBindings.Keyset.Avaband && OptionValue(DisplayOptions.RoguelikeKeys) != (keyset == InputBindings.Keyset.Roguelike))

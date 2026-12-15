@@ -300,9 +300,10 @@ public class InputTests
         string? captured = null;
         pad.CaptureNextButton = b => captured = b;
         pad.ButtonDown("Y", T0);
+        Assert.Null(captured);                       // (it might be the first of a chord)
+        pad.ButtonUp("Y", T0);
         Assert.Equal("Y", captured);
         Assert.Empty(actions);
-        pad.ButtonUp("Y", T0);
         pad.ButtonDown("Y", T0);
         Assert.Equal([InputAction.Cast], actions);
     }

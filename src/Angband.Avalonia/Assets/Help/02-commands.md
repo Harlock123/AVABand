@@ -95,7 +95,7 @@ shows the buttons that matter just now and what they do: at the command prompt w
 you stand (go down, pick up, enter the store, wait), and the buttons for aiming, the wheel, a menu or a
 question as each comes up. It goes when you use the keyboard or mouse. Buttons are named and drawn
 as on the controller in hand: Xbox (A, B, X, Y, LB, RT…), PlayStation (✕, ○, □, △, L1, R2…) or
-Nintendo (whose bottom button is B; L, ZR…); Settings → Controls can choose one instead, or hide the
+Nintendo (whose bottom button is B; L, ZR…); Settings → Gamepad can choose one instead, or hide the
 legend. Whatever the pad, confirm is the bottom face button and cancel the right one.
 
 **Typing with the controller:** an inscription, a note or a map pin's words bring up a keyboard on
@@ -111,7 +111,16 @@ and Game. Point at one with either stick or the D-pad and press A, and a ring of
 point at one and press A to run it. B goes back a ring, and the trigger again puts the wheel away. Or
 hold the trigger, point, and let go: what you pointed at is chosen. Commands with nothing to work on
 just now (no wand to aim, no spells to cast) are dimmed. The wheel opens where you left it, on the
-group and command you used last. Its layout can be changed in `bindings.json` (see the README).
+group and command you used last. Settings → Gamepad lays it out your way: choose a group, rename it,
+and pick the command each way of its ring gives (or nothing there); *Reset wheel* puts it back.
+
+**Rebinding and the sticks:** Settings → Controls → *Button…* binds the next button you press to an
+action — or a chord: hold one button (say LB) and press another, and that button becomes a shift like
+the left trigger (tapped alone it still does its own thing). Holding a button and pressing a direction
+makes that button run. Settings → Gamepad sets how far a stick must lean (the dead zone: raise it if a
+worn stick drifts), how soon and how fast a held direction walks on, how fast the reticle moves, and
+can swap the sticks so the right one moves and the left one aims. In a drop-down there, left and
+right leap ten entries at a time.
 
 **Aiming with the right stick:** with a monster in view, flick the right stick toward one and a
 reticle lands on it, with the line of fire drawn to it. Flick again to jump to the next monster that

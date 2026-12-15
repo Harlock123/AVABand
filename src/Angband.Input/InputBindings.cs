@@ -24,6 +24,9 @@ public sealed class InputBindings
     /// </summary>
     public List<WheelSlice>? Wheel { get; set; }
 
+    /// <summary>How the sticks feel: dead zone, repeat speeds, which stick moves (AVABand's own).</summary>
+    public StickSettings Sticks { get; set; } = new();
+
     /// <summary>The command wheel's groups: the player's own layout, or the one it comes with.</summary>
     public IReadOnlyList<WheelSlice> WheelLayout() => Wheel is { Count: > 0 } own ? own : CommandWheel.DefaultLayout();
 
@@ -255,6 +258,23 @@ public sealed class InputBindings
     /// <summary>Binds a key chord to an action (taking it away from whatever it did before).</summary>
     public void BindKey(string chord, InputAction action) => Keys[chord] = action;
 
+    /// <summary>
+    /// A button press caught for rebinding, made ready to bind to an action: a chord ending on the D-pad
+    /// becomes the shift-plus-direction chord for running (<c>LeftTrigger+DPad</c>); for anything else it
+    /// can't be bound (the D-pad moves) and null comes back, as for nothing caught.
+    /// </summary>
+    public static string? ChordToBind(string? caught, InputAction action)
+    {
+        if (string.IsNullOrEmpty(caught)) return null;
+        var plus = caught.IndexOf('+');
+        if (plus < 0) return caught;
+        var (shift, second) = (caught[..plus], caught[(plus + 1)..]);
+        if (shift == second) return shift;
+        if (second.StartsWith("DPad", StringComparison.Ordinal))
+            return action == InputAction.Run ? shift + "+" + GamepadMapper.DirectionChord : null;
+        return caught;
+    }
+
     /// <summary>Binds a button, replacing the action's previous button (one button per action on a pad).</summary>
     public void BindButton(string button, InputAction action)
     {
@@ -291,6 +311,7 @@ public sealed class InputBindings
                 Buttons = new Dictionary<string, InputAction>(loaded.Buttons, StringComparer.Ordinal),
                 Keymaps = new Dictionary<string, string>(loaded.Keymaps ?? [], StringComparer.Ordinal),
                 Wheel = loaded.Wheel,
+                Sticks = (loaded.Sticks ?? new()).Normalized(),
             };
             bindings.MoveHelpToQuestionMark();
             bindings.MoveHotbarStepsOffAltArrows();

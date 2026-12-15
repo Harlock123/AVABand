@@ -2164,12 +2164,15 @@ the context action, or a game command.
   LT + X opens the map's right-click menu — for the square under the look cursor, or for you — whose
   lines the D-pad and A pick; and LT tapped on its own throws when let go. (On a keyboard: `&` for
   that menu, Alt+[/] and Alt+Enter for the hotbar cursor — Alt+←/→ until Alt with the arrows came to look around the map; saved bindings move along by themselves.) (Chords are ordinary bindings — `LeftTrigger+A`,
-  `LeftTrigger+DPad` for running — so any button can be made a shift in `bindings.json`.)
+  `LeftTrigger+DPad` for running — so any button can be made a shift: Settings → Controls → *Button…* catches a
+  chord, the first button held while the second is pressed (a single button is caught when let go; buttons
+  already held when the capture starts don't count; `InputBindings.ChordToBind` turns a shift + D-pad press into
+  `<shift>+DPad`, kept for Run, as the D-pad can end no other chord).)
   **Button names and icons** (AVABand's own; `Angband.Input/PadGlyphs.cs`, `Controls/PadButtonGlyph.cs`,
   `MainWindowViewModel.PadGlyphs.cs`): SDL reports buttons by position (`SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS`
   off, so `A` is always the bottom face button and confirm and cancel sit in the same places on every pad) and
   each controller's type, which falls into a family — Xbox (and the pads that copy it), PlayStation (PS3–PS5) or
-  Nintendo (Switch Pro, Joy-Cons). The controller used last sets the family unless Settings → Controls chooses
+  Nintendo (Switch Pro, Joy-Cons). The controller used last sets the family unless Settings → Gamepad chooses
   one (`PadButtonStyle` in the settings: Auto, Xbox, PlayStation, Nintendo). Names follow it everywhere a button
   is named — the status-line hints, the commands list (F1) and the Controls tab ("Square", "L2 + Cross", Nintendo's
   "Y" for the left button). **The button legend**: while the controller was the last thing used (a key or a
@@ -2202,9 +2205,18 @@ the context action, or a game command.
   nothing to work on (no wand to aim, no launcher to fire, no spells, no hireling) is drawn dim and still
   says why when chosen; it reopens on the group and command used last. Wield, which RT used to do, is
   in Gear (saved bindings with wield still on RT move to the wheel; a player who put the wheel
-  elsewhere keeps theirs). The layout is the `Wheel` list in `bindings.json` — absent, the default:
+  elsewhere keeps theirs). Settings → Gamepad lays it out (`MainWindowViewModel.PadControls.cs`): a group's
+  name and, for each of its eight ways, a command or nothing (`CommandWheel.WithCommand`/`WithGroupName`; a gap
+  in a ring can't be pointed at, gaps at a ring's end are dropped; a command's label is its short one from the
+  default layout, else its name). It is kept as the `Wheel` list in `bindings.json` — absent, the default:
   `[{"Label": "Potions", "Ring": [{"Label": "Quaff", "Action": "Quaff"}, ...]}, ...]`, groups of up to
-  eight `InputAction`s.
+  eight `InputAction`s. *Reset wheel* clears it.
+  **The sticks** (AVABand's own; `Angband.Input/StickSettings.cs`): the `Sticks` entry of `bindings.json`,
+  set on Settings → Gamepad — the dead zone (20–80%, default 50), a held direction's first repeat (100–800 ms,
+  default 320) and the repeats after (40–400 ms, default 140), the aiming stick's step (40–400 ms, default 110)
+  and *swap the sticks* (the right moves, the left aims; the legend shows the aiming stick). Out-of-range values
+  are clamped on loading; bindings from before have the defaults; switching keysets keeps them. In an open
+  drop-down the D-pad's left and right leap ten entries (`DialogPad.PageStep`), for the wheel editor's list.
   **The right stick aims** (AVABand's own; `MainWindowViewModel.Reticle.cs`, `Angband.Input/ReticleSnap.cs`):
   with a monster that can be shot in view, a flick puts target mode's cursor — a reticle, the line of
   fire drawn to it — on the monster most nearly that way (within 50° of the stick's line, nearer and
@@ -2238,7 +2250,8 @@ the context action, or a game command.
   lettering its spells by their place in it, and Angband's keymaps then work as written.)
   They are saved with the key bindings and kept when you switch keysets.
 - **Rebinding**: Settings → Controls lists every action with its keys and button; *Key…*/*Button…*
-  capture the next press. Bindings are saved to `<AppData>/AVABand/bindings.json`; actions added in later versions get their default keys when those keys are still free (so a saved `bindings.json` that still has `s` as hold keeps it; rebind Steal in Settings).
+  capture the next press (a button, or a chord of two held together). Settings → Gamepad has the sticks and
+  the command wheel's layout. Bindings are saved to `<AppData>/AVABand/bindings.json`; actions added in later versions get their default keys when those keys are still free (so a saved `bindings.json` that still has `s` as hold keeps it; rebind Steal in Settings).
 
 Default keys:
 Arrows / numpad / `hjklyubn` move; Shift+arrow or Shift+keypad (or `H` `J` `L` `Y` `U` `N` — `K` and `B` stay toggle-ignore and browse) runs, and `.` + direction runs too; map pins (AVABand's own, `GameSession.Pins.cs`: right-click a known square, *Pin a note here...*, up to 60 characters, kept with the level and its save, a red pennant on the map and the level map, read out by Look and the hover label; *Change the pin...* or *Remove the pin* after), Ctrl+E explore (AVABand's own, `GameSession.Explore.cs`: steps to the nearest square you know you can walk on with an unknown one beside it, by the known way, over doors and round known traps, stopping as travel does — a monster in view, a hurt, a disturbance, an object underfoot — and saying when nothing is left), `<` `>` stairs (AVABand's own: away from a staircase, walk to the nearest known one of that kind, `GameSession.NearestKnownStairs`; press again there to take it), `o`/`c`/`T`/`D` + direction open/close/tunnel/disarm (`5` for underfoot), `5` or `,` hold, `s` + direction steal (rogues; others hold), `f` fire at the nearest visible monster, `R` rest, walk into a monster to attack,

@@ -9,6 +9,12 @@ namespace Angband.Input;
 public sealed record WheelSlice(string Label, InputAction Action = InputAction.None, IReadOnlyList<WheelSlice>? Ring = null)
 {
     public bool IsGroup => Ring is not null;
+
+    /// <summary>A gap in a ring: no command there (a ring laid out with commands only some ways).</summary>
+    public bool IsEmpty => Ring is null && Action == InputAction.None;
+
+    /// <summary>A gap, for a way of a ring with nothing on it.</summary>
+    public static readonly WheelSlice Empty = new("");
 }
 
 /// <summary>
@@ -62,7 +68,7 @@ public sealed class CommandWheel(IReadOnlyList<WheelSlice> groups)
     public void Point(Direction direction)
     {
         if (!IsOpen || SliceIndex(direction) is not { } i) return;
-        Highlighted = i < Slices.Count ? i : null;
+        Highlighted = i < Slices.Count && !Slices[i].IsEmpty ? i : null;
     }
 
     /// <summary>
@@ -146,6 +152,30 @@ public sealed class CommandWheel(IReadOnlyList<WheelSlice> groups)
             ("Save", InputAction.SaveGame), ("Options", InputAction.Options), ("Settings", InputAction.OpenSettings), ("Help", InputAction.Help),
             ("Commands", InputAction.ShowCommands), ("Note", InputAction.TakeNote), ("Tiles / ASCII", InputAction.ToggleTiles), ("Save and quit", InputAction.SaveAndQuit)),
     ];
+
+    /// <summary>The short name a command has on the wheel as it comes, or its name in the command list.</summary>
+    public static string LabelFor(InputAction action) =>
+        DefaultLayout().SelectMany(g => g.Ring ?? []).FirstOrDefault(s => s.Action == action)?.Label ?? action.Label();
+
+    /// <summary>
+    /// A layout with one way of one group's ring given another command (<see cref="InputAction.None"/>
+    /// leaves a gap); the ring grows to reach that way, and gaps at its end are dropped.
+    /// </summary>
+    public static IReadOnlyList<WheelSlice> WithCommand(IReadOnlyList<WheelSlice> layout, int group, int way, InputAction action)
+    {
+        var ring = (layout[group].Ring ?? []).ToList();
+        while (ring.Count <= way) ring.Add(WheelSlice.Empty);
+        ring[way] = action == InputAction.None ? WheelSlice.Empty : new WheelSlice(LabelFor(action), action);
+        while (ring.Count > 0 && ring[^1].IsEmpty) ring.RemoveAt(ring.Count - 1);
+        return Replace(layout, group, layout[group] with { Ring = ring });
+    }
+
+    /// <summary>A layout with a group renamed (a blank name keeps the old one).</summary>
+    public static IReadOnlyList<WheelSlice> WithGroupName(IReadOnlyList<WheelSlice> layout, int group, string name) =>
+        string.IsNullOrWhiteSpace(name) ? layout : Replace(layout, group, layout[group] with { Label = name.Trim() });
+
+    private static IReadOnlyList<WheelSlice> Replace(IReadOnlyList<WheelSlice> layout, int at, WheelSlice slice) =>
+        [.. layout.Select((s, i) => i == at ? slice : s)];
 
     private static WheelSlice Group(string label, params (string Label, InputAction Action)[] commands) =>
         new(label, Ring: [.. commands.Select(c => new WheelSlice(c.Label, c.Action))]);

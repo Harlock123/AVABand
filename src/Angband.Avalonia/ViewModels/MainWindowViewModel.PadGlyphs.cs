@@ -101,6 +101,9 @@ public sealed partial class MainWindowViewModel
         RefreshPadLegend();
     }
 
+    /// <summary>The stick that aims and points: the right one, or the left if the sticks are swapped.</summary>
+    private string AimStickGlyph => Bindings.Sticks.SwapSticks ? PadGlyphs.LeftStickMove : PadGlyphs.RightStickMove;
+
     partial void OnRevisionChanged(int value) => RefreshPadLegend();
     partial void OnIsWheelOpenChanged(bool value) => RefreshPadLegend();
 
@@ -127,7 +130,7 @@ public sealed partial class MainWindowViewModel
         if (IsShowingTitle || _game.Player.IsDead || IsInscribing) { } // (writing: the on-screen keyboard shows its own buttons)
         else if (IsWheelOpen)
         {
-            Control(PadGlyphs.RightStickMove, "Point");
+            Control(AimStickGlyph, "Point");
             Add(InputAction.Confirm, Wheel.HighlightedSlice?.IsGroup == true ? "Open" : "Choose");
             Add(InputAction.Cancel, Wheel.OpenGroup is null ? "Close" : "Back");
         }
@@ -138,13 +141,13 @@ public sealed partial class MainWindowViewModel
         }
         else if (IsAimingReticle && _reticleAnswers)
         {
-            Control(PadGlyphs.RightStickMove, "Aim");
+            Control(AimStickGlyph, "Aim");
             Add(InputAction.Confirm, "Aim here");
             Add(InputAction.Cancel, "Back");
         }
         else if (IsAimingReticle)
         {
-            Control(PadGlyphs.RightStickMove, "Aim");
+            Control(AimStickGlyph, "Aim");
             Add(InputAction.Fire, "Fire");
             Add(InputAction.Cast, "Cast");
             Add(InputAction.Throw, "Throw");
@@ -176,7 +179,7 @@ public sealed partial class MainWindowViewModel
         else if (IsAwaitingDirection)
         {
             Control(PadGlyphs.DPad, "Direction");
-            if (PendingSpellDirection is not null || _pendingDirection == DirectionFor.Device) Control(PadGlyphs.RightStickMove, "Aim");
+            if (PendingSpellDirection is not null || _pendingDirection == DirectionFor.Device) Control(AimStickGlyph, "Aim");
             if (_game.DirectionToTarget() is not null) Add(InputAction.Confirm, "At target");
             Add(InputAction.Cancel, "Cancel");
         }
@@ -188,7 +191,7 @@ public sealed partial class MainWindowViewModel
             Add(InputAction.Quaff, "Quaff");
             Add(InputAction.Read, "Read");
             Add(InputAction.CommandWheel, "Commands");
-            Control(PadGlyphs.RightStickMove, _game.TargetableMonsters().Any() ? "Aim" : "Look");
+            Control(AimStickGlyph, _game.TargetableMonsters().Any() ? "Aim" : "Look");
             AddChord(InputAction.Run, "Run");
         }
 

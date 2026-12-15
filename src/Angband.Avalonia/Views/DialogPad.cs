@@ -13,6 +13,9 @@ namespace Angband.Avalonia.Views;
 /// </summary>
 public static class DialogPad
 {
+    /// <summary>How far left and right move in an open drop-down.</summary>
+    public const int PageStep = 10;
+
     public static void Handle(Window dialog, InputAction action)
     {
         if (action == InputAction.Cancel)
@@ -29,6 +32,9 @@ public static class DialogPad
             {
                 case InputAction.MoveNorth: open.SelectedIndex = Math.Max(0, open.SelectedIndex - 1); break;
                 case InputAction.MoveSouth: open.SelectedIndex = Math.Min(open.ItemCount - 1, open.SelectedIndex + 1); break;
+                // Left and right leap ten at a time, for the long lists (the wheel editor's commands).
+                case InputAction.MoveWest: open.SelectedIndex = Math.Max(0, open.SelectedIndex - PageStep); break;
+                case InputAction.MoveEast: open.SelectedIndex = Math.Min(open.ItemCount - 1, open.SelectedIndex + PageStep); break;
                 case InputAction.Confirm: open.IsDropDownOpen = false; break;
             }
             return;
