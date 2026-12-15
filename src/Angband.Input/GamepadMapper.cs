@@ -110,7 +110,7 @@ public sealed class GamepadMapper(InputBindings bindings)
         if (_peekDirection is { } look && now >= _nextPeek)
         {
             _nextPeek = now + PeekInterval;
-            Peek?.Invoke(look);
+            RepeatRightStick(look, now);
         }
         if (_runAt is { } runAt && now >= runAt)
         {
@@ -155,34 +155,45 @@ public sealed class GamepadMapper(InputBindings bindings)
         return DirectionExtensions.FromOffset(dx, dy);
     }
 
-    // --- The right stick looks around the map (AVABand's own) ------------------------------------
+    // --- The right stick looks around the map, or aims (AVABand's own) ---------------------------
 
-    /// <summary>How often a held right stick slides the view another step.</summary>
+    /// <summary>How often a held right stick reports again (a step of looking around, or of the reticle).</summary>
     public static readonly TimeSpan PeekInterval = TimeSpan.FromMilliseconds(110);
 
     private Direction? _peekDirection;
     private TimeSpan _nextPeek;
+    private TimeSpan _pushedAt;
+    private double _rightX, _rightY;
 
-    /// <summary>The right stick slides the view this way (again and again while it's held).</summary>
-    public event Action<Direction>? Peek;
+    /// <summary>
+    /// The right stick pushed one of eight ways: first as it leaves the dead zone or turns to a new
+    /// way (<see cref="StickPush.Initial"/>, a flick), then again every <see cref="PeekInterval"/>
+    /// while it is held. What it does (look around, or move the aiming reticle) is the game's choice.
+    /// </summary>
+    public event Action<StickPush>? RightStickPushed;
 
-    /// <summary>The right stick was let go: the view comes back.</summary>
-    public event Action? PeekEnded;
+    /// <summary>The right stick was let go.</summary>
+    public event Action? RightStickReleased;
 
     /// <summary>Right stick position, each axis -1..1 (y down is positive, as SDL reports it).</summary>
     public void RightStick(double x, double y, TimeSpan now)
     {
+        (_rightX, _rightY) = (x, y);
         var dir = StickDirection(x, y);
         if (dir == _peekDirection) return;
         var was = _peekDirection;
         _peekDirection = dir;
         if (dir is { } d)
         {
-            Peek?.Invoke(d);
+            _pushedAt = now;
             _nextPeek = now + PeekInterval;
+            RightStickPushed?.Invoke(new StickPush(d, x, y, Initial: true, Held: TimeSpan.Zero));
         }
-        else if (was is not null) PeekEnded?.Invoke();
+        else if (was is not null) RightStickReleased?.Invoke();
     }
+
+    private void RepeatRightStick(Direction look, TimeSpan now) =>
+        RightStickPushed?.Invoke(new StickPush(look, _rightX, _rightY, Initial: false, Held: now - _pushedAt));
 
     private bool IsMovementButton(string button) =>
         Bindings.ForButton(button) is InputAction.MoveNorth or InputAction.MoveSouth or InputAction.MoveEast or InputAction.MoveWest;

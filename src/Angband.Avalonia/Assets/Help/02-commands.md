@@ -54,7 +54,7 @@
 - **Look around the map** without moving: hold **Ctrl** or **Alt** (on a Mac, **Option** — macOS
   keeps Ctrl+arrows for itself) and press or hold the arrows (two together go diagonally), the keypad
   or Home/End/PgUp/PgDn — or hold **Shift** and scroll (two fingers on a trackpad), drag with the
-  middle mouse button, or push the gamepad's right stick. The view slides over what you've seen of the
+  middle mouse button, or push the gamepad's right stick (with no monster in view to aim at). The view slides over what you've seen of the
   level, lit a little brighter, with a marker in the middle and the top line naming what's there.
   Let go and it comes back to you. Nothing moves and no time passes.
 - `C` character sheet, `~` knowledge (monsters, objects, runes, curses, egos, artifacts, terrain, traps, shapes, an equipment comparison, your home, your history — show only your notes, levels, uniques or artifacts, find lines by their words, and add a note — Upgrades: what you have that would suit you better, and Companions: your hireling and those who fell), `=` options, Ctrl+P message history, Ctrl+J the quest log, F11 full screen.
@@ -89,3 +89,11 @@ casts. Hold the left trigger with a direction to run, or with A to repeat the la
 the left trigger held, the shoulder buttons step through the hotbar and Y uses the slot chosen; X
 opens the right-click menu for the square under the look cursor (or for you), and the D-pad and A
 pick from it.
+
+**Aiming with the right stick:** with a monster in view, flick the right stick toward one and a
+reticle lands on it, with the line of fire drawn to it. Flick again to jump to the next monster that
+way; hold the stick to move the reticle a square at a time. Then X fires, Y casts and LT throws at
+the reticle (aiming a wand, zapping a rod or activating aims there too), A makes it your target, RB
+recalls the monster under it and B puts it away. At a "Direction?" for a spell or a wand, the stick
+aims the same way and A answers toward the reticle. With nothing in view to shoot at, the right
+stick looks around the map instead.

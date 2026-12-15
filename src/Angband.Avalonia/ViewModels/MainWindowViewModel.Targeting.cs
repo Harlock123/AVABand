@@ -86,7 +86,8 @@ public sealed partial class MainWindowViewModel
 
     private void ShowCursor()
     {
-        var hints = IsTargeting ? "[t] target, [space] next, [p] free, [Esc] done"
+        var hints = _reticle ? ReticleHints()
+            : IsTargeting ? "[t] target, [space] next, [p] free, [Esc] done"
             : LookedAt is not null ? "[r] recall, [t] target, [space] next, [-] back, [Esc] done"
             : "[t] target, [space] next, [-] back, [Esc] done";
         string what;
@@ -159,6 +160,7 @@ public sealed partial class MainWindowViewModel
     private bool HandleLookAction(InputAction action)
     {
         if (!IsLooking) return false;
+        if (HandleReticleAction(action)) return true;
         if (action.ToDirection() is { } dir && dir != Direction.Here)
         {
             MoveCursor(dir);
@@ -190,6 +192,8 @@ public sealed partial class MainWindowViewModel
     {
         CursorMode = CursorMode.None;
         _cursorSpots = [];
+        _reticle = false;
+        _reticleAnswers = false;
         OnPropertyChanged(nameof(LookedAt));
         OnPropertyChanged(nameof(Cursor));
         RefreshRecallPanel();

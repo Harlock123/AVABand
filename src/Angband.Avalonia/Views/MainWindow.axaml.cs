@@ -502,6 +502,14 @@ public partial class MainWindow : Window
         (DataContext as MainWindowViewModel)?.HandleAction(action);
     }
 
+    /// <summary>The gamepad's right stick: aims or looks around, unless a dialog, a scene, a run or a replay has the pad.</summary>
+    public void HandleRightStick(Angband.Input.StickPush push)
+    {
+        if (DataContext is not MainWindowViewModel vm || _replaying || OpenDialog is not null || vm.IsRunningSteps) return;
+        if (vm.SceneTakesInput(null)) return;
+        vm.RightStick(push);
+    }
+
     /// <summary>Opens the list of saved characters.</summary>
     public LoadGameWindow OpenLoadGame()
     {

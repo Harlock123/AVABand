@@ -3,6 +3,14 @@
 The newest changes first. After an update, AVABand shows you what's arrived since you last
 played; this page keeps it all (Help → What's new...).
 
+## 2026-12-14
+
+- **Aim with the gamepad's right stick:** with a monster in view, flick the right stick toward it
+  and a reticle lands there, the line of fire drawn to it. Flick again to jump to the next monster
+  that way, or hold the stick to move a square at a time. X fires, Y casts and LT throws at the
+  reticle, A targets it and B puts it away. It answers a spell's or a wand's "Direction?" too. With
+  nothing to shoot at, the stick still looks around the map.
+
 ## 2026-10-26
 
 - **Cursed levels** (a new birth option, on by default): now and then, from 250 ft down, a new

@@ -436,28 +436,54 @@ public class InputTests
         }
     }
 
-    /// <summary>AVABand's own: the right stick looks around the map, again and again while held; let go and it's over.</summary>
+    /// <summary>
+    /// AVABand's own: the right stick reports a flick as it leaves the dead zone or turns, then again
+    /// while held (how long, and where it points); let go and it says so. The game decides whether that
+    /// looks around or aims.
+    /// </summary>
     [Fact]
-    public void TheRightStick_LooksAround_RepeatingWhileHeld()
+    public void TheRightStick_ReportsAFlick_ThenRepeatsWhileHeld()
     {
         var (mapper, actions) = Pad();
-        var looks = new List<Angband.Core.Geometry.Direction>();
+        var pushes = new List<StickPush>();
         var ended = 0;
-        mapper.Peek += looks.Add;
-        mapper.PeekEnded += () => ended++;
+        mapper.RightStickPushed += pushes.Add;
+        mapper.RightStickReleased += () => ended++;
         var t = TimeSpan.Zero;
         mapper.RightStick(0.1, 0.1, t);                                        // inside the dead zone: nothing
-        Assert.Empty(looks);
+        Assert.Empty(pushes);
         mapper.RightStick(0.9, 0, t);
-        Assert.Equal([Angband.Core.Geometry.Direction.East], looks);
+        Assert.Equal(new StickPush(Angband.Core.Geometry.Direction.East, 0.9, 0, Initial: true, Held: TimeSpan.Zero), pushes.Single());
+        mapper.RightStick(0.95, 0.1, t);                                       // still east: no new flick
+        Assert.Single(pushes);
         mapper.Tick(t + GamepadMapper.PeekInterval);
         mapper.Tick(t + GamepadMapper.PeekInterval * 2);
-        Assert.Equal(3, looks.Count);
-        mapper.RightStick(0, -0.9, t + GamepadMapper.PeekInterval * 2);         // turned north
-        Assert.Equal(Angband.Core.Geometry.Direction.North, looks[^1]);
+        Assert.Equal(3, pushes.Count);
+        Assert.False(pushes[^1].Initial);
+        Assert.Equal(GamepadMapper.PeekInterval * 2, pushes[^1].Held);
+        Assert.Equal((0.95, 0.1), (pushes[^1].X, pushes[^1].Y));               // the latest position
+        mapper.RightStick(0, -0.9, t + GamepadMapper.PeekInterval * 2);         // turned north: a new flick
+        Assert.Equal(Angband.Core.Geometry.Direction.North, pushes[^1].Direction);
+        Assert.True(pushes[^1].Initial);
         mapper.RightStick(0, 0, t + GamepadMapper.PeekInterval * 3);
         Assert.Equal(1, ended);
         Assert.Empty(actions);                                                  // the player never moved
+    }
+
+    /// <summary>A flick of the reticle goes to the spot most nearly that way, nearer and straighter winning.</summary>
+    [Fact]
+    public void ReticleSnap_PicksTheSpotTheStickPointsAt()
+    {
+        var from = new Loc(10, 10);
+        Loc east = new(14, 10), farEast = new(20, 10), north = new(10, 5), offEast = new(13, 7), behind = new(6, 10);
+        Loc[] spots = [east, farEast, north, offEast, behind, from];
+        Assert.Equal(east, ReticleSnap.Next(from, spots, 1, 0));                // straight ahead and nearest
+        Assert.Equal(north, ReticleSnap.Next(from, spots, 0, -1));              // y up is negative, as on the map
+        Assert.Equal(offEast, ReticleSnap.Next(from, spots, 0.7, -0.7));       // north-east: the one off that way
+        Assert.Equal(behind, ReticleSnap.Next(from, spots, -1, 0.2));
+        Assert.Null(ReticleSnap.Next(from, spots, 0, 1));                       // nothing south (within the cone)
+        Assert.Null(ReticleSnap.Next(from, spots, 0, 0));                       // a centred stick points nowhere
+        Assert.Equal(farEast, ReticleSnap.Next(east, spots, 1, 0));             // from the next spot on: onward
     }
 
     /// <summary>Alt+Left/Right look around the map now; the hotbar's steps are Alt+[ and Alt+], saved bindings moved along.</summary>
