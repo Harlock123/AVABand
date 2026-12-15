@@ -26,6 +26,8 @@ public sealed class AppSettings
     public string PadButtonStyle { get; set; } = "Auto";
     /// <summary>Whether the gamepad's button legend shows in the corner of the map while playing with a controller.</summary>
     public bool ShowPadLegend { get; set; } = true;
+    /// <summary>How hard the controller rumbles, 0 (off) to 100 (AVABand's own).</summary>
+    public int PadRumble { get; set; } = 60;
     /// <summary>The main window full screen (where the system allows; else maximised). F11 toggles it.</summary>
     public bool FullScreen { get; set; } = true;
     /// <summary>The new-player hints already shown (each is shown once, for every character).</summary>

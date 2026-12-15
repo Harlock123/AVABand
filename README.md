@@ -2217,6 +2217,13 @@ the context action, or a game command.
   and *swap the sticks* (the right moves, the left aims; the legend shows the aiming stick). Out-of-range values
   are clamped on loading; bindings from before have the defaults; switching keysets keeps them. In an open
   drop-down the D-pad's left and right leap ten entries (`DialogPad.PageStep`), for the wheel editor's list.
+  **Rumble** (AVABand's own; `Angband.Input/RumbleDirector.cs`, `MainWindowViewModel.Rumble.cs`): like the sound
+  director, it listens to every game event and buzzes the pad (SDL's `GameControllerRumble`, on the controller
+  used last) for a blow taken — the low motor at 0.3–1 and 110–610 ms by the share of maximum hit points it took,
+  0.75 at least with a fifth or less left — a trap sprung, a fall, death, a unique slain, a melee critical (the
+  small motor, a 70 ms tick), a level gained, a teleport and a wall dug through. A buzz weaker than one still
+  running is dropped; a stronger one takes over. Only while the controller was used last and not in a replay;
+  strength is `PadRumble` in the settings (0–100, default 60; 0 is off), with *Try it* on Settings → Gamepad.
   **The right stick aims** (AVABand's own; `MainWindowViewModel.Reticle.cs`, `Angband.Input/ReticleSnap.cs`):
   with a monster that can be shot in view, a flick puts target mode's cursor — a reticle, the line of
   fire drawn to it — on the monster most nearly that way (within 50° of the stick's line, nearer and

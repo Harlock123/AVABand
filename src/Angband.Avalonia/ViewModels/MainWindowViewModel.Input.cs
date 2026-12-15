@@ -17,6 +17,8 @@ public interface IGamepadService
     void UseBindings(InputBindings bindings);
     /// <summary>The family of the controller used last.</summary>
     PadStyle Style => PadStyle.Xbox;
+    /// <summary>Runs the rumble motors of the controller used last (each 0..1) for a while; nothing without them.</summary>
+    void Rumble(double low, double high, TimeSpan length) { }
 }
 
 /// <summary>A keymap on the Controls tab: its key, and the keys it types (editable).</summary>
@@ -78,6 +80,7 @@ public sealed partial class MainWindowViewModel
         GamepadStatus = gamepad?.Status ?? "Gamepad support is unavailable.";
         RefreshBindingRows();
         RefreshPadControls();
+        UseRumble(gamepad);
     }
 
     public void RefreshGamepadStatus() => GamepadStatus = _gamepad?.Status ?? GamepadStatus;

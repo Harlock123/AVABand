@@ -272,6 +272,14 @@
         <CheckBox x:Name="SwapSticksCheck" Content="Swap the sticks: the right stick moves, the left one aims and points" IsChecked="{Binding SwapSticks}" />
 
         <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,8,0,0">
+          <TextBlock Text="Rumble" FontWeight="Bold" VerticalAlignment="Center" />
+          <Slider x:Name="RumbleSlider" Minimum="0" Maximum="100" TickFrequency="10" IsSnapToTickEnabled="True" Width="260"
+                  Value="{Binding PadRumblePercent}" ToolTip.Tip="How hard the controller shakes when you're hurt, fall into a trap, and so on. 0 turns it off." />
+          <TextBlock Text="{Binding PadRumblePercent, StringFormat={}{0:0}%}" VerticalAlignment="Center" />
+          <Button x:Name="TryRumbleButton" Content="Try it" Command="{Binding TryRumbleCommand}" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,8,0,0">
           <TextBlock Text="Command wheel" FontWeight="Bold" VerticalAlignment="Center" />
           <Button x:Name="ResetWheelButton" Content="Reset wheel" Command="{Binding ResetWheelCommand}" />
         </StackPanel>

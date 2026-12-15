@@ -5,6 +5,10 @@ played; this page keeps it all (Help → What's new...).
 
 ## 2026-12-15
 
+- **Controller rumble:** the pad shakes when you're hurt (harder the worse the blow, and near death),
+  spring a trap, fall, die, slay a unique, land a critical, gain a level, teleport or dig through.
+  Settings → Gamepad sets how hard, or turns it off.
+
 - **Settings → Gamepad:** lay out the command wheel your way (rename its groups, choose the command
   on each way of a ring), set the sticks' dead zone and how fast a held direction walks and the
   reticle moves, or swap the sticks to move with the right and aim with the left. The button style

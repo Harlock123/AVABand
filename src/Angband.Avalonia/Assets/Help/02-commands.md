@@ -119,7 +119,13 @@ action — or a chord: hold one button (say LB) and press another, and that butt
 the left trigger (tapped alone it still does its own thing). Holding a button and pressing a direction
 makes that button run. Settings → Gamepad sets how far a stick must lean (the dead zone: raise it if a
 worn stick drifts), how soon and how fast a held direction walks on, how fast the reticle moves, and
-can swap the sticks so the right one moves and the left one aims. In a drop-down there, left and
+can swap the sticks so the right one moves and the left one aims.
+
+**Rumble:** a controller with motors shakes when you take a blow (harder the more it hurt, and
+always hard when you're nearly dead), spring a trap, fall through a trap door, die, slay a unique,
+land a critical hit, gain a level, teleport or dig through a wall. Only while you're playing with the
+controller, never in a replay. Settings → Gamepad sets how hard (0 turns it off); *Try it* gives a buzz
+to feel it by. In a drop-down there, left and
 right leap ten entries at a time.
 
 **Aiming with the right stick:** with a monster in view, flick the right stick toward one and a

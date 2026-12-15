@@ -10,4 +10,5 @@ public sealed class GamepadService(SdlGamepadProvider provider) : IGamepadServic
     public PadStyle Style => provider.Style;
     public void CaptureNextButton(Action<string> onButton) => provider.Mapper.CaptureNextButton = onButton;
     public void UseBindings(InputBindings bindings) => provider.Mapper.Bindings = bindings;
+    public void Rumble(double low, double high, TimeSpan length) => provider.Rumble(low, high, length);
 }

@@ -125,9 +125,27 @@ public sealed unsafe class SdlGamepadProvider : IInputProvider
     /// <summary>Notes the controller just used, so its family's names and icons are shown.</summary>
     private void UsedBy(int instanceId)
     {
+        if (_controllers.ContainsKey(instanceId)) _lastUsed = instanceId;
         if (_controllers.TryGetValue(instanceId, out var c))
             Style = PadGlyphs.StyleForType(_sdl.GameControllerGetType((GameController*)c).ToString());
     }
+
+    private int? _lastUsed;
+
+    /// <summary>
+    /// Runs the rumble motors of the controller used last (low: the big one, high: the small one, 0..1)
+    /// for a while; a new rumble replaces one still running. Pads without motors ignore it.
+    /// </summary>
+    public void Rumble(double low, double high, TimeSpan length)
+    {
+        if (_lastUsed is not { } id || !_controllers.TryGetValue(id, out var c)) return;
+        static ushort Motor(double v) => (ushort)Math.Round(Math.Clamp(v, 0, 1) * ushort.MaxValue);
+        _sdl.GameControllerRumble((GameController*)c, Motor(low), Motor(high), (uint)Math.Max(0, length.TotalMilliseconds));
+    }
+
+    /// <summary>Whether the controller used last has rumble motors.</summary>
+    public bool CanRumble => _lastUsed is { } id && _controllers.TryGetValue(id, out var c)
+                             && _sdl.GameControllerHasRumble((GameController*)c) == SdlBool.True;
 
     /// <summary>Maps SDL's button enum to the names used in <see cref="InputBindings"/>.</summary>
     public static string ButtonName(GameControllerButton button) => button switch

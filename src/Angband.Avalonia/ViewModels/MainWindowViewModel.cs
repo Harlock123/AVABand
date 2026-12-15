@@ -328,6 +328,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IMapSource
         IsInStore = false;
         IsPrompting = false;
         AttachAudio();
+        AttachRumble();
         ApplyOptions();
         Messages.Clear();
         _history.Clear();
