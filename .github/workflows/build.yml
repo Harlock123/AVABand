@@ -101,10 +101,32 @@ jobs:
           dotnet publish src/Angband.Avalonia/Angband.Avalonia.csproj
           -c Release -r ${{ matrix.rid }} --self-contained true
           -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:IncludeNativeLibrariesForSelfExtract=false
           -p:EnableCompressionInSingleFile=true
           -p:DebugType=none
           -o publish/${{ matrix.rid }}
+      - name: Check the sound and gamepad libraries sit beside the program
+        # Silk.NET finds OpenAL and SDL2 with its own search, which looks beside the program, not in the
+        # temporary folder a single file unpacks its native libraries to: packed inside, the game starts
+        # silent and without a gamepad (it fell back on the system's copies on Linux, so only Windows showed
+        # it). The musl builds have none of their own and use the system's.
+        run: |
+          case "${{ matrix.rid }}" in
+            win-*)        libs="soft_oal.dll SDL2.dll" ;;
+            linux-musl-*) libs="" ;;
+            linux-*)      libs="libopenal.so libSDL2-2.0.so" ;;
+            osx-*)        libs="libopenal.dylib libSDL2-2.0.dylib" ;;
+          esac
+          for lib in $libs; do
+            if [ ! -f "publish/${{ matrix.rid }}/$lib" ]; then
+              echo "::error::$lib is not beside the program in the ${{ matrix.rid }} build"; exit 1
+            fi
+            echo "$lib: beside the program"
+          done
+          if [[ "${{ matrix.rid }}" == win-x64 || "${{ matrix.rid }}" == win-x86 ]]; then
+            # Our OpenAL Soft (no Visual C++ runtime needed), not Silk.NET's: see src/Angband.Audio/native.
+            cmp "publish/${{ matrix.rid }}/soft_oal.dll" "src/Angband.Audio/native/${{ matrix.rid }}/soft_oal.dll"
+          fi
       - name: Package
         # Windows gets a zip; everything else a tar.gz, which keeps the executable bit. On macOS the game goes in
         # an app bundle, AVABand.app, with its icon, so Finder and the Dock show it and it opens without a

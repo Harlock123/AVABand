@@ -56,7 +56,9 @@ python3 tools/compare_with_angband.py <angband-4.2.5>/lib/gamedata --fail-on-dif
 - **Data matches 4.2.5.** CI fails if converted data drifts from Angband 4.2.5. Use the importers in `tools/`
   rather than hand-editing converted entries; AVABand's own content lives in its own `ava_*` files.
 - **Audio.** `Directory.Build.targets` swaps in the official Windows `soft_oal.dll` from
-  `src/Angband.Audio/native/`. In a virtual machine `OpenAlConfig` writes a larger mixing period to
+  `src/Angband.Audio/native/`. Publish with `IncludeNativeLibrariesForSelfExtract=false`: Silk.NET looks for
+  OpenAL and SDL2 beside the program, never in the folder a single file unpacks to, so packed inside they don't
+  load (CI checks they're there). In a virtual machine `OpenAlConfig` writes a larger mixing period to
   `ALSOFT_CONF`.
 - **Player files.** Saves, scores, settings, bindings and mods live under `ApplicationData/AVABand`. Tests pass
   their own temporary folders to `SaveStore`, `RecordStore` and the like; keep it that way.

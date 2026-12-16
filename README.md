@@ -56,7 +56,7 @@ pre-release, and tagging a commit `v*` (e.g. `v0.1.0`) makes a proper release. U
   out. It writes `~/.local/share/applications/avaband.desktop` and the icon, and needs no root.
 
 The game data, tilesets, sound packs and art are folders beside the program (inside `AVABand.app`, in
-`Contents/MacOS`); saves, scores, monster memory and settings go to your user folder (`AVABand` under the
+`Contents/MacOS`), and so are the sound and gamepad libraries (OpenAL Soft and SDL2); saves, scores, monster memory and settings go to your user folder (`AVABand` under the
 system's application-data folder).
 
 **The icon** (AVABand's own): the adventurer's `@` in torchlight, framed by mossy dungeon stone. It is drawn in
