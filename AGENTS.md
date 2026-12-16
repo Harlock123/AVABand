@@ -92,4 +92,6 @@ python3 tools/compare_with_angband.py <angband-4.2.5>/lib/gamedata --fail-on-dif
 - `publish`: self-contained single-file builds for win-x64/x86/arm64, linux-x64/arm64/arm,
   linux-musl-x64/arm64 and osx-x64/arm64.
 
-Pushes to `main` replace the assets of the `latest` pre-release, and a `v*` tag makes a proper release.
+Pushes to `main` replace the assets of the `latest` pre-release, and a `v*` tag makes a proper release. The
+version is `<Version>` in `Directory.Build.props` (the title bar, the .exe and the macOS bundle take it from
+there): raise it before tagging, and tag `v` plus that version.

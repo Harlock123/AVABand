@@ -144,7 +144,8 @@ jobs:
             find . -mindepth 1 -maxdepth 1 ! -name "$app" -exec mv {} "$app/Contents/MacOS/" \;
             chmod +x "$app/Contents/MacOS/AVABand"
             cp "$repo/src/Angband.Avalonia/Assets/Icon/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
-            sed "s/__BUILD__/${{ github.run_number }}/g" "$repo/packaging/macos/Info.plist" > "$app/Contents/Info.plist"
+            version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$repo/Directory.Build.props")"
+            sed -e "s/__VERSION__/$version/g" -e "s/__BUILD__/${{ github.run_number }}/g" "$repo/packaging/macos/Info.plist" > "$app/Contents/Info.plist"
             python3 -c "import plistlib, sys; plistlib.load(open(sys.argv[1], 'rb'))" "$app/Contents/Info.plist"
           fi
           cp "$repo/LICENSE" "$repo/THIRD-PARTY-NOTICES.md" "$repo/README.md" .

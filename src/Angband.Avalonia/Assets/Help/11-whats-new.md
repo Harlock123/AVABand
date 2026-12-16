@@ -5,6 +5,9 @@ played; this page keeps it all (Help → What's new...).
 
 ## 2026-12-15
 
+- **AVABand 1.1.0:** controller support (aiming, the command wheel, on-screen buttons and keyboard,
+  the Gamepad tab and rumble), the icon, and sound and gamepads working on Windows again.
+
 - **Sound and gamepads work again on Windows:** today's earlier build started silent there, and
   without a controller. The sound and gamepad libraries now sit beside AVABand.exe.
 
