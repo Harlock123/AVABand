@@ -126,6 +126,8 @@ jobs:
         # what Apple silicon needs to run it, and the bundle needs nothing more.
         run: |
           mkdir -p artifacts
+          # Debug symbols for the packed native libraries (Skia, HarfBuzz): ~100 MB no player needs.
+          rm -f publish/${{ matrix.rid }}/*.pdb
           name="AVABand-${{ matrix.rid }}"
           repo="$PWD"
           cd publish/${{ matrix.rid }}
