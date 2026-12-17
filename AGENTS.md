@@ -38,7 +38,7 @@ python3 tools/compare_with_angband.py <angband-4.2.5>/lib/gamedata --fail-on-dif
 - `src/Angband.Input/`: input actions, rebindable bindings, `SdlGamepadProvider`.
 - `src/Angband.Avalonia/`: MVVM front end (CommunityToolkit.Mvvm). `ViewModels/MainWindowViewModel.*.cs`,
   `Views/`, `Services/` (save, record and settings stores), `Assets/Help/*.md` (in-game help),
-  `tilesets/`, `soundpacks/`, `art/` (shipped as loose files).
+  `tilesets/`, `soundpacks/`, `art/` (packed into the published program).
 - `tests/Angband.Tests/`: xUnit tests of the core, with `Saves/` (old-version saves that must keep loading) and
   `Replays/` (bot games that must replay to the same end).
 - `tests/Angband.Avalonia.Tests/`: xUnit v3 with `Avalonia.Headless.XUnit`, driving the real windows.
@@ -56,9 +56,10 @@ python3 tools/compare_with_angband.py <angband-4.2.5>/lib/gamedata --fail-on-dif
 - **Data matches 4.2.5.** CI fails if converted data drifts from Angband 4.2.5. Use the importers in `tools/`
   rather than hand-editing converted entries; AVABand's own content lives in its own `ava_*` files.
 - **Audio.** `Directory.Build.targets` swaps in the official Windows `soft_oal.dll` from
-  `src/Angband.Audio/native/`. Publish with `IncludeNativeLibrariesForSelfExtract=false`: Silk.NET looks for
-  OpenAL and SDL2 beside the program, never in the folder a single file unpacks to, so packed inside they don't
-  load (CI checks they're there). In a virtual machine `OpenAlConfig` writes a larger mixing period to
+  `src/Angband.Audio/native/`. Publish as one self-extracting file, with both
+  `IncludeNativeLibrariesForSelfExtract` and `IncludeAllContentForSelfExtract`: the second makes
+  `AppContext.BaseDirectory` the folder it unpacks to, which is where Silk.NET looks for OpenAL and SDL2. Without
+  it the game is silent on Windows and has no gamepad. CI checks with `tools/check_single_file.py`. In a virtual machine `OpenAlConfig` writes a larger mixing period to
   `ALSOFT_CONF`.
 - **Player files.** Saves, scores, settings, bindings and mods live under `ApplicationData/AVABand`. Tests pass
   their own temporary folders to `SaveStore`, `RecordStore` and the like; keep it that way.
@@ -68,8 +69,7 @@ python3 tools/compare_with_angband.py <angband-4.2.5>/lib/gamedata --fail-on-dif
 - **The icon** is drawn in `Assets/Icon/AppIcon.svg` (and `AppIcon-small.svg` for 16 to 24 px); run
   `Assets/Icon/make-icons.sh` after changing either and commit the `.ico`, `.png` and `.icns` it writes. Every
   window gets the icon from a style in `App.axaml`, so new windows need nothing. On macOS the build puts the
-  program and its content folders in `AVABand.app/Contents/MacOS` (the game reads them from beside the
-  program); on Linux, `AVABand install-desktop` (`Services/DesktopEntry.cs`, run by `Program` before any
+  program in `AVABand.app/Contents/MacOS`; on Linux, `AVABand install-desktop` (`Services/DesktopEntry.cs`, run by `Program` before any
   window) writes a desktop entry whose `StartupWMClass` is the window's X11 class, `AVABand`.
 - **Never commit the `.claude/` folder.** It is not in `.gitignore`.
 

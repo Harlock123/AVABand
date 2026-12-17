@@ -55,8 +55,9 @@ pre-release, and tagging a commit `v*` (e.g. `v0.1.0`) makes a proper release. U
   `./AVABand install-desktop` once; again if you move the game, and `./AVABand uninstall-desktop` takes it
   out. It writes `~/.local/share/applications/avaband.desktop` and the icon, and needs no root.
 
-The game data, tilesets, sound packs and art are folders beside the program (inside `AVABand.app`, in
-`Contents/MacOS`), and so are the sound and gamepad libraries (OpenAL Soft and SDL2); saves, scores, monster memory and settings go to your user folder (`AVABand` under the
+The program is one file: the game data, tilesets, sound packs, art and the sound and gamepad libraries are
+packed inside it, and unpacked to a temporary folder (`.net/AVABand` under the system's temp folder) the first
+time it starts, which takes a few seconds; saves, scores, monster memory and settings go to your user folder (`AVABand` under the
 system's application-data folder).
 
 **The icon** (AVABand's own): the adventurer's `@` in torchlight, framed by mossy dungeon stone. It is drawn in
@@ -322,7 +323,7 @@ To build one yourself:
 ```
 dotnet publish src/Angband.Avalonia/Angband.Avalonia.csproj -c Release -r linux-x64 --self-contained \
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
-  -p:EnableCompressionInSingleFile=true -o publish/linux-x64
+  -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish/linux-x64
 ```
 
 or just `dotnet run --project src/Angband.Avalonia` to play from source.

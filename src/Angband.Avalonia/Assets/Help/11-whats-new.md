@@ -3,13 +3,18 @@
 The newest changes first. After an update, AVABand shows you what's arrived since you last
 played; this page keeps it all (Help → What's new...).
 
+## 2026-12-16
+
+- **One file again:** AVABand is a single program to download and run, as it was before 1.1.0,
+  with sound and gamepads working on Windows. The first start takes a few seconds while it unpacks.
+
 ## 2026-12-15
 
 - **AVABand 1.1.0:** controller support (aiming, the command wheel, on-screen buttons and keyboard,
   the Gamepad tab and rumble), the icon, and sound and gamepads working on Windows again.
 
 - **Sound and gamepads work again on Windows:** today's earlier build started silent there, and
-  without a controller. The sound and gamepad libraries now sit beside AVABand.exe.
+  without a controller.
 
 - **AVABand has an icon:** the adventurer's @ in torchlight, framed by mossy dungeon stone, on the
   program, its windows and the taskbar. On macOS the game is now an app, AVABand.app, which opens

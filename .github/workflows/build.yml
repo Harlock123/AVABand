@@ -101,37 +101,28 @@ jobs:
           dotnet publish src/Angband.Avalonia/Angband.Avalonia.csproj
           -c Release -r ${{ matrix.rid }} --self-contained true
           -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=false
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:IncludeAllContentForSelfExtract=true
           -p:EnableCompressionInSingleFile=true
           -p:DebugType=none
           -o publish/${{ matrix.rid }}
-      - name: Check the sound and gamepad libraries sit beside the program
-        # Silk.NET finds OpenAL and SDL2 with its own search, which looks beside the program, not in the
-        # temporary folder a single file unpacks its native libraries to: packed inside, the game starts
-        # silent and without a gamepad (it fell back on the system's copies on Linux, so only Windows showed
-        # it). The musl builds have none of their own and use the system's.
+      - name: Check it is one file, with the sound and gamepad libraries inside
+        # One file to download and run: content and native libraries are packed in, and unpacked to a
+        # temporary folder on the first start. IncludeAllContentForSelfExtract (a legacy mode the SDK warns
+        # about) is what makes sound work: it makes AppContext.BaseDirectory that folder, where Silk.NET looks
+        # for OpenAL and SDL2. The musl builds have none of their own and use the system's.
         run: |
           case "${{ matrix.rid }}" in
-            win-*)        libs="soft_oal.dll SDL2.dll" ;;
-            linux-musl-*) libs="" ;;
-            linux-*)      libs="libopenal.so libSDL2-2.0.so" ;;
-            osx-*)        libs="libopenal.dylib libSDL2-2.0.dylib" ;;
+            win-*)        program=AVABand.exe; libs="soft_oal.dll SDL2.dll" ;;
+            linux-musl-*) program=AVABand;     libs="" ;;
+            linux-*)      program=AVABand;     libs="libopenal.so libSDL2-2.0.so" ;;
+            osx-*)        program=AVABand;     libs="libopenal.dylib libSDL2-2.0.dylib" ;;
           esac
-          for lib in $libs; do
-            if [ ! -f "publish/${{ matrix.rid }}/$lib" ]; then
-              echo "::error::$lib is not beside the program in the ${{ matrix.rid }} build"; exit 1
-            fi
-            echo "$lib: beside the program"
-          done
-          if [[ "${{ matrix.rid }}" == win-x64 || "${{ matrix.rid }}" == win-x86 ]]; then
-            # Our OpenAL Soft (no Visual C++ runtime needed), not Silk.NET's: see src/Angband.Audio/native.
-            cmp "publish/${{ matrix.rid }}/soft_oal.dll" "src/Angband.Audio/native/${{ matrix.rid }}/soft_oal.dll"
-          fi
+          python3 tools/check_single_file.py "publish/${{ matrix.rid }}/$program" $libs
       - name: Package
         # Windows gets a zip; everything else a tar.gz, which keeps the executable bit. On macOS the game goes in
         # an app bundle, AVABand.app, with its icon, so Finder and the Dock show it and it opens without a
-        # Terminal window. The game reads its data, tilesets, sounds and art from beside the program, so those go
-        # in Contents/MacOS with it. All made on Linux: the SDK has already signed the program ad hoc, which is
+        # Terminal window; its data, tilesets, sounds and art are packed inside the program. All made on Linux: the SDK has already signed the program ad hoc, which is
         # what Apple silicon needs to run it, and the bundle needs nothing more.
         run: |
           mkdir -p artifacts

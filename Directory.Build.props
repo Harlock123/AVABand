@@ -7,6 +7,6 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <Deterministic>true</Deterministic>
     <!-- The game's version: the title bar, the .exe and the macOS bundle (build.yml) all take it from here. -->
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
   </PropertyGroup>
 </Project>
